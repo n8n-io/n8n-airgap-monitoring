@@ -1,0 +1,14 @@
+apps/api/src/routes/v1/submissions/submissions.route.test.ts
+  h_c63dce324dfc7b 163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a3b944fe3b7d60d13e0b28ed6579eecd9d3a791a",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
