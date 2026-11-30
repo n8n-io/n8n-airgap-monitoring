@@ -1,0 +1,24 @@
+apps/api/src/routes/v1/submissions/submissions.route.test.ts
+  s_6fe0a6f94eb95e::t_c42b0c8ee96f14 106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6a66ddf0d4f62668498e2e577d462393b1567603",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_6fe0a6f94eb95e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d3fcd14f-9d9e-40a8-8639-6638fb1a3591",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
