@@ -1,0 +1,26 @@
+packages/submit-ui/package.json
+  s_de4a990553f2c6::t_ce762ae71268e3 29,31-33
+pnpm-lock.yaml
+  s_de4a990553f2c6::t_a46774058e6d7b 280-283,307
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3f95df197062a55e19b2b6be7ae2ec5a9107167b",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_de4a990553f2c6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6a12411e-1c49-413f-b064-35d6bb57c2ed",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
