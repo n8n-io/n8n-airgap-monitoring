@@ -1,0 +1,32 @@
+apps/api/src/routes/v1/submissions/submissions.route.test.ts
+  h_c63dce324dfc7b 115
+  s_d3fe566bd62cd3::t_cbef5e166bdf27 48-51,55-56,88,95,122
+  s_d3fe566bd62cd3::t_84ebcecd1a9a80 3,44-47,52-54,57-87,89-94,96-114,116-121,123-147
+  s_d3fe566bd62cd3::t_ba24b6a0c33c66 163,165,172,175,177,180
+  s_d3fe566bd62cd3::t_b8a151741a1e02 148
+apps/api/src/routes/v1/report/get-report.route.test.ts
+  s_d3fe566bd62cd3::t_84ebcecd1a9a80 4
+apps/api/src/test-utils/insert-row.ts
+  s_d3fe566bd62cd3::t_84ebcecd1a9a80 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a8f8a68dc9d8a705d0f6d71fbd72795685e3789c",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_d3fe566bd62cd3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c9af95a-ede2-4612-8071-e3977a66a224",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
