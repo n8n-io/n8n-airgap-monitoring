@@ -277,6 +277,10 @@ importers:
         version: 3.3.12(typescript@6.0.3)
 
   packages/submit-ui:
+    dependencies:
+      '@vue/runtime-dom':
+        specifier: 3.5.43
+        version: 3.5.43
     devDependencies:
       '@tsconfig/node26':
         specifier: ^26.0.1
@@ -300,7 +304,7 @@ importers:
         specifier: ^8.2.1
         version: 8.3.8(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.12)
       vue:
-        specifier: ^3.5.43
+        specifier: 3.5.43
         version: 3.5.43(typescript@6.0.3)
       vue-tsc:
         specifier: ^3.3.12
