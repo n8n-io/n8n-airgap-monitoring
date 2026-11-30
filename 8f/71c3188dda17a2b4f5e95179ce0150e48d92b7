@@ -1,0 +1,24 @@
+packages/submit-ui/index.html
+  s_0c587741ba85c5::t_11bb13a94f7292 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8f71c3188dda17a2b4f5e95179ce0150e48d92b7",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_0c587741ba85c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "95cf4d78-a89e-4e8d-8bb4-e38cdbab36c5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
