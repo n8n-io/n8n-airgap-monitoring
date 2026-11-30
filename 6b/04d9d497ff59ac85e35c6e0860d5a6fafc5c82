@@ -1,0 +1,71 @@
+apps/api/src/routes/v1/submissions/index.ts
+  s_62b472ae53c8fc::t_2f75f6b32ec4b4 22,26
+packages/submit-ui/src/send.ts
+  s_62b472ae53c8fc::t_912feded7733a1 56-57
+  h_c63dce324dfc7b 40,59-60
+  s_62b472ae53c8fc::t_e343e7b8e1e0fa 17,31,41,51
+docs/charts/airgap-monitoring/README.md
+  s_62b472ae53c8fc::t_8dc2911468e9c9 32,61,64,209
+apps/api/src/routes/v1/submissions/submissions.route.test.ts
+  s_62b472ae53c8fc::t_e343e7b8e1e0fa 41,66-76,87,119,158-166,168-169,172-194,200
+  s_62b472ae53c8fc::t_96b1ed7236830d 167,170-171
+apps/api/src/content-security-policy.test.ts
+  s_62b472ae53c8fc::t_e343e7b8e1e0fa 11
+README.md
+  s_62b472ae53c8fc::t_8dc2911468e9c9 20
+docs/charts/airgap-monitoring/Chart.yaml
+  s_62b472ae53c8fc::t_8dc2911468e9c9 4
+docs/charts/airgap-monitoring/values.schema.json
+  s_62b472ae53c8fc::t_8dc2911468e9c9 30
+apps/api/src/test-utils/build-app.ts
+  s_62b472ae53c8fc::t_e343e7b8e1e0fa 19
+docs/AUTHORIZATION.md
+  s_62b472ae53c8fc::t_073184317ce62a 43,46
+  s_62b472ae53c8fc::t_8dc2911468e9c9 39-42,44-45
+turbo.json
+  s_62b472ae53c8fc::t_8dc2911468e9c9 26
+packages/submit-ui/src/api.ts
+  h_c63dce324dfc7b 37-38
+  s_62b472ae53c8fc::t_e343e7b8e1e0fa 15,36,39-40
+docker-compose.yml
+  h_c63dce324dfc7b 16
+apps/api/src/content-security-policy.ts
+  s_62b472ae53c8fc::t_2f75f6b32ec4b4 2-3
+apps/api/src/submissions/submissions.service.ts
+  h_c63dce324dfc7b 31
+  s_62b472ae53c8fc::t_e343e7b8e1e0fa 30,32-33,66-67,117,121-124,148,158-159,163-165,174
+packages/submit-ui/README.md
+  s_62b472ae53c8fc::t_8dc2911468e9c9 27-30,56,59,70-71
+  s_62b472ae53c8fc::t_073184317ce62a 31-32
+apps/api/src/app.ts
+  s_62b472ae53c8fc::t_e343e7b8e1e0fa 55
+apps/api/src/plugins/config.ts
+  s_62b472ae53c8fc::t_2f75f6b32ec4b4 14-15,19,22,25,31,48
+packages/submit-ui/src/App.vue
+  s_62b472ae53c8fc::t_e343e7b8e1e0fa 28,30,108,203-204
+docs/charts/airgap-monitoring/values.yaml
+  s_62b472ae53c8fc::t_8dc2911468e9c9 60
+apps/api/src/plugins/config.test.ts
+  s_62b472ae53c8fc::t_e343e7b8e1e0fa 16,21-25,27,30-31,33,37-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6b04d9d497ff59ac85e35c6e0860d5a6fafc5c82",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_62b472ae53c8fc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47925861-8d86-4c0d-a156-70c310985fc0",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
