@@ -24,7 +24,7 @@ the API starts without the page and logs a warning.
 Nothing about the destination is built into the page. The API reads it at
 start-up and serves it with the overview:
 
-- **`N8N_MONITORING_REPORT_DESTINATION`** and
+- **`N8N_MONITORING_REPORT_DESTINATION_URL`** and
   **`N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN`**, the n8n URL the page posts
   to and the token it sends as `Authorization: Bearer <token>`. Both come from
   n8n and are set together or not at all. They come with
@@ -48,7 +48,7 @@ Commands are run from the repository root. Use three terminals.
 
 ```sh
 N8N_MONITORING_READ_TOKEN=dev-read-token N8N_MONITORING_WRITE_TOKEN=dev-write-token \
-  N8N_MONITORING_REPORT_DESTINATION=http://localhost:5678/webhook \
+  N8N_MONITORING_REPORT_DESTINATION_URL=http://localhost:5678/webhook \
   N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN=dev-destination-token \
   pnpm --filter api dev
 ```
@@ -68,7 +68,7 @@ pnpm --filter submit-ui dev
 
 Open the URL Vite prints and enter `dev-read-token`. The destination is read
 when the API starts, so restart terminal 1 to change it. To send to a real n8n
-webhook instead, point `N8N_MONITORING_REPORT_DESTINATION` and its auth token
+webhook instead, point `N8N_MONITORING_REPORT_DESTINATION_URL` and its auth token
 at it. The webhook has to allow CORS from the page's origin, including the
 `authorization` header.
 

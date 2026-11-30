@@ -36,7 +36,7 @@ is covered in the
 
 ## Submitting to n8n
 
-The page sends each month to `N8N_MONITORING_REPORT_DESTINATION` with
+The page sends each month to `N8N_MONITORING_REPORT_DESTINATION_URL` with
 `Authorization: Bearer <N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN>` and the
 month it carries as the query parameter `month=YYYY-MM`. Both
 values come from n8n and are set on the service, which refuses to start with

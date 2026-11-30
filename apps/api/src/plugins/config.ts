@@ -27,24 +27,24 @@ export interface Config {
  * `URL.canParse` alone accepts `localhost:5678/webhook`, with `localhost:` as its scheme.
  */
 function readReportDestination(): ReportDestination | undefined {
-  const url = process.env.N8N_MONITORING_REPORT_DESTINATION?.trim();
+  const url = process.env.N8N_MONITORING_REPORT_DESTINATION_URL?.trim();
   const authToken = process.env.N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN?.trim();
   if (!url && !authToken) {
     return undefined;
   }
   if (!url) {
     throw new Error(
-      "N8N_MONITORING_REPORT_DESTINATION must be set when N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN is",
+      "N8N_MONITORING_REPORT_DESTINATION_URL must be set when N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN is",
     );
   }
   if (!authToken) {
     throw new Error(
-      "N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN must be set when N8N_MONITORING_REPORT_DESTINATION is",
+      "N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN must be set when N8N_MONITORING_REPORT_DESTINATION_URL is",
     );
   }
   const protocol = URL.parse(url)?.protocol;
   if (protocol !== "http:" && protocol !== "https:") {
-    throw new Error("N8N_MONITORING_REPORT_DESTINATION must be an absolute http:// or https:// URL");
+    throw new Error("N8N_MONITORING_REPORT_DESTINATION_URL must be an absolute http:// or https:// URL");
   }
   return { url, authToken };
 }

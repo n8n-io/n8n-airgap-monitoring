@@ -73,7 +73,7 @@ spec:
                   optional: true
             # Both or neither; the service refuses to start with only one.
             {{- with .Values.reportDestination.url }}
-            - name: N8N_MONITORING_REPORT_DESTINATION
+            - name: N8N_MONITORING_REPORT_DESTINATION_URL
               value: {{ . | quote }}
             {{- end }}
             - name: N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN

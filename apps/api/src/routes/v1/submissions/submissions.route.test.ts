@@ -41,7 +41,7 @@ test("serves the overview with the read token", async () => {
 });
 
 test("hands the report destination and its auth token to the page", async () => {
-  vi.stubEnv("N8N_MONITORING_REPORT_DESTINATION", "https://n8n.example.com/webhook/usage");
+  vi.stubEnv("N8N_MONITORING_REPORT_DESTINATION_URL", "https://n8n.example.com/webhook/usage");
   vi.stubEnv("N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN", "destination-secret");
   const app = await build();
 

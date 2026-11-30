@@ -38,7 +38,7 @@ export interface SubmissionsOverview {
   pending: PendingMonth[]
   upcoming: UpcomingMonth[]
   submitted: Submission[]
-  /** Null when the service runs without N8N_MONITORING_REPORT_DESTINATION. */
+  /** Null when the service runs without N8N_MONITORING_REPORT_DESTINATION_URL. */
   destination: ReportDestination | null
 }
 
