@@ -19,13 +19,11 @@ const submissionRoutes: FastifyPluginAsync = async (fastify): Promise<void> => {
     keys: new Set([fastify.config.readToken]),
   });
 
-  // The destination's auth token is only handed out behind the read token: the page itself is
-  // public, and the browser has to hold the token to send it to n8n.
-  // no-store: the response carries the destination's auth token.
+  // no-store: an authenticated answer that changes as reports arrive.
   fastify.get("/", async (_request, reply) =>
     reply.header("cache-control", "no-store").send({
       ...(await fastify.submissionService.overview()),
-      destination: fastify.config.reportDestination ?? null,
+      destinationUrl: fastify.config.reportDestinationUrl ?? null,
     }),
   );
 

@@ -24,12 +24,12 @@ the API starts without the page and logs a warning.
 Nothing about the destination is built into the page. The API reads it at
 start-up and serves it with the overview:
 
-- **`N8N_MONITORING_REPORT_DESTINATION_URL`** and
-  **`N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN`**, the n8n URL the page posts
-  to and the token it sends as `Authorization: Bearer <token>`. Both come from
-  n8n and are set together or not at all. They come with
-  `GET /api/v1/submissions`, behind the read token, and can't be changed in the
-  browser. Without them Submit stays disabled.
+- **`N8N_MONITORING_REPORT_DESTINATION_URL`**, the n8n URL the page posts to,
+  provided by n8n. It comes with `GET /api/v1/submissions`, behind the read
+  token, and can't be changed in the browser. Without it Submit stays disabled.
+- **Each pending month's license consumer ids**, also from the overview. The
+  page sends them to n8n in the `x-n8n-consumer-ids` header, comma-separated.
+  The header is empty when the month's reports carried no license certificate.
 - **A Content-Security-Policy** header, set by the API on the page, that only
   allows requests to this service and to the destination's origin.
 
@@ -49,15 +49,14 @@ Commands are run from the repository root. Use three terminals.
 ```sh
 N8N_MONITORING_READ_TOKEN=dev-read-token N8N_MONITORING_WRITE_TOKEN=dev-write-token \
   N8N_MONITORING_REPORT_DESTINATION_URL=http://localhost:5678/webhook \
-  N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN=dev-destination-token \
   pnpm --filter api dev
 ```
 
 **2. A stand-in for the n8n endpoint**, which logs what it receives, including
-the authorization header, and answers the browser's CORS preflight:
+the consumer ids header, and answers the browser's CORS preflight:
 
 ```sh
-node -e "require('node:http').createServer((q,s)=>{s.setHeader('access-control-allow-origin','*');s.setHeader('access-control-allow-headers','content-type, authorization');let n=0;q.on('data',c=>n+=c.length);q.on('end',()=>{console.log(q.method,q.url,q.headers.authorization,n,'bytes');s.end()})}).listen(5678)"
+node -e "require('node:http').createServer((q,s)=>{s.setHeader('access-control-allow-origin','*');s.setHeader('access-control-allow-headers','content-type, x-n8n-consumer-ids');let n=0;q.on('data',c=>n+=c.length);q.on('end',()=>{console.log(q.method,q.url,q.headers['x-n8n-consumer-ids'],n,'bytes');s.end()})}).listen(5678)"
 ```
 
 **3. The page**, with hot reload. Vite proxies `/api` to the API:
@@ -68,9 +67,8 @@ pnpm --filter submit-ui dev
 
 Open the URL Vite prints and enter `dev-read-token`. The destination is read
 when the API starts, so restart terminal 1 to change it. To send to a real n8n
-webhook instead, point `N8N_MONITORING_REPORT_DESTINATION_URL` and its auth token
-at it. The webhook has to allow CORS from the page's origin, including the
-`authorization` header.
+webhook instead, point `N8N_MONITORING_REPORT_DESTINATION_URL` at it. The webhook has to
+allow CORS from the page's origin, including the `x-n8n-consumer-ids` header.
 
 ### Test data
 

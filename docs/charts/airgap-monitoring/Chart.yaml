@@ -1,7 +1,7 @@
 apiVersion: v2
 name: airgap-monitoring
 # Chart version. Bump on any change to templates, values or defaults.
-version: 0.1.0
+version: 0.2.0
 # The airgap-monitoring release this chart deploys by default (image tag).
 # Keep in step with the root package.json version when a release is cut.
 appVersion: "0.2.6"

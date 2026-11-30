@@ -1,7 +1,6 @@
 import {
   authedFetch,
   type PendingMonth,
-  type ReportDestination,
   recordSubmission,
   reportUrl,
   UnauthorizedError,
@@ -15,10 +14,7 @@ const SEND_TIMEOUT_MS = 5 * 60 * 1000
  * Sends one month to n8n exactly as this service reports it: the report stream is gzipped on its
  * way through and never parsed or changed, so the tab holds only the compressed bytes.
  */
-export async function sendMonth(
-  pending: PendingMonth,
-  destination: ReportDestination,
-): Promise<void> {
+export async function sendMonth(pending: PendingMonth, destinationUrl: string): Promise<void> {
   const name = formatMonth(pending.month)
 
   const report = await authedFetch(reportUrl(pending))
@@ -32,7 +28,7 @@ export async function sendMonth(
   const body = await new Response(report.body.pipeThrough(new CompressionStream('gzip'))).blob()
 
   // Keeps a query string or fragment n8n may have put in the destination URL.
-  const target = new URL(destination.url)
+  const target = new URL(destinationUrl)
   target.searchParams.set('month', pending.month)
 
   let response: Response
@@ -41,7 +37,8 @@ export async function sendMonth(
       method: 'POST',
       headers: {
         'content-type': 'application/gzip',
-        authorization: `Bearer ${destination.authToken}`,
+        // The license consumer ids in the report
+        'x-n8n-consumer-ids': pending.consumerIds.join(','),
       },
       body,
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
@@ -51,16 +48,16 @@ export async function sendMonth(
     const reason =
       error instanceof DOMException && error.name === 'TimeoutError' ? 'timed out' : 'failed'
     throw new Error(
-      `Sending ${name} to n8n ${reason}. Check that this browser can open ${new URL(destination.url).origin}. ` +
+      `Sending ${name} to n8n ${reason}. Check that this browser can open ${target.origin}. ` +
         'The month stays pending, press Submit to retry.',
     )
   }
 
-  // Not UnauthorizedError: that one is about the read token and would send the page back to its prompt.
-  if (response.status === 401 || response.status === 403) {
+  // n8n knows the request but not its consumer ids.
+  if (response.status === 403) {
     throw new Error(
-      `n8n rejected the destination auth token for ${name} (HTTP ${response.status}). ` +
-        'Check N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN on this service. The month stays pending.',
+      `The collected data in ${name} does not pass n8n's validation (HTTP ${response.status}). ` +
+        'Please reach out to n8n for support. The month stays pending.',
     )
   }
 

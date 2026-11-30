@@ -8,7 +8,7 @@ test("allows only this service without a report destination", () => {
 });
 
 test("allows the report destination's origin, not just its path", () => {
-  const policy = contentSecurityPolicy({ url: "https://n8n.example.com/webhook/usage", authToken: "secret" });
+  const policy = contentSecurityPolicy("https://n8n.example.com/webhook/usage");
 
   expect(policy).toContain("connect-src 'self' https://n8n.example.com;");
 });
