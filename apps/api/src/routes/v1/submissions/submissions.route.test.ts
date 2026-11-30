@@ -105,9 +105,7 @@ test("lists the instances that did not deliver a pending month's last day", asyn
       end: "2026-09-30",
       instances: 3,
       complete: 1,
-      missing: [
-        { instanceId: "stopped", label: "staging", lastDay: "2026-09-12" },
-      ],
+      missing: [{ instanceId: "stopped", label: "staging", lastDay: "2026-09-12" }],
     },
   ]);
 });
