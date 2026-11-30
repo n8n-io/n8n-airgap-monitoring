@@ -1,0 +1,49 @@
+docs/charts/airgap-monitoring/templates/deployment.yaml
+  s_cbef5b6faa103d::t_4a64f55a71400a 76
+apps/api/src/routes/v1/submissions/submissions.route.test.ts
+  s_cbef5b6faa103d::t_4a64f55a71400a 44
+docs/AUTHORIZATION.md
+  s_cbef5b6faa103d::t_4a64f55a71400a 39
+packages/submit-ui/src/App.vue
+  s_cbef5b6faa103d::t_4a64f55a71400a 204
+apps/api/src/plugins/config.test.ts
+  s_cbef5b6faa103d::t_4a64f55a71400a 18
+  s_cbef5b6faa103d::t_093e98eda300e7 40
+turbo.json
+  s_cbef5b6faa103d::t_4a64f55a71400a 26
+docker-compose.yml
+  s_cbef5b6faa103d::t_4a64f55a71400a 18
+apps/api/src/test-utils/build-app.ts
+  s_cbef5b6faa103d::t_4a64f55a71400a 20
+docs/USER_GUIDE.md
+  s_cbef5b6faa103d::t_4a64f55a71400a 235
+apps/api/src/plugins/config.ts
+  s_cbef5b6faa103d::t_4a64f55a71400a 30,37,42,47
+packages/submit-ui/README.md
+  s_cbef5b6faa103d::t_4a64f55a71400a 27,51,71
+packages/submit-ui/src/api.ts
+  s_cbef5b6faa103d::t_4a64f55a71400a 41
+README.md
+  s_cbef5b6faa103d::t_4a64f55a71400a 20,211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a30953e09ad403fc45b6b4c4a27dce8ce60c79ee",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_cbef5b6faa103d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "830bf583-68d7-40d9-b984-82a588f95798",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
