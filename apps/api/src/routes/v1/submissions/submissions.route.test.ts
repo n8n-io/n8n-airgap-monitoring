@@ -160,7 +160,7 @@ test("hands the report destination and its auth token to the page", async () => 
   expect(res.headers["cache-control"]).toBe("no-store");
 });
 
-test("records a month from the moment it becomes pending, with the read token", async () => {
+test("records a month from the moment it becomes pending", async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-02T00:00:00.000Z"));
   const app = await build();
