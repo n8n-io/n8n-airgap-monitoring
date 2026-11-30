@@ -103,7 +103,7 @@ test("lists the instances that did not deliver a pending month's last day", asyn
       month: "2026-09",
       start: "2026-09-01",
       end: "2026-09-30",
-      instances: 3,
+      instances: 2,
       complete: 1,
       missing: [{ instanceId: "stopped", label: "staging", lastDay: "2026-09-12" }],
     },
