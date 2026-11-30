@@ -1,40 +1,13 @@
 import { describe, expect, test, vi } from "vitest";
 import type { Metric, UsageReport } from "../../../instance-report/instance-report.service";
 import { build } from "../../../test-utils/build-app";
+import { insertRow } from "../../../test-utils/insert-row";
 import { airgapMonitoringVersion } from "../../../version";
 
 const URL = "/api/v1/report";
 const READ = { authorization: "Bearer test-read-token" };
 
 type App = Awaited<ReturnType<typeof build>>;
-
-/** Writes one stored event straight to the table, so a test controls receivedAt and order. */
-async function insertRow(
-  app: App,
-  row: {
-    instanceId: string;
-    batchId: string;
-    label?: string | null;
-    n8nVersion?: string;
-    dataPoints: Metric[];
-    receivedAt: string;
-    consumerId?: string | null;
-  },
-): Promise<void> {
-  await app.dataSource.query(
-    `INSERT INTO instance_reports (instanceId, batchId, label, n8nVersion, data, receivedAt, consumerId)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [
-      row.instanceId,
-      row.batchId,
-      row.label ?? null,
-      row.n8nVersion ?? "1.99.0",
-      JSON.stringify(row.dataPoints),
-      row.receivedAt,
-      row.consumerId ?? null,
-    ],
-  );
-}
 
 test("rejects a request without a bearer token", async () => {
   const app = await build();
