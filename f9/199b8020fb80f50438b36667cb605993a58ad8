@@ -1,0 +1,20 @@
+README.md
+  s_2014806473c2f3::t_325b6dc7ec6e45 27-28,31
+  s_2014806473c2f3::t_af462a807ed3ff 32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f9199b8020fb80f50438b36667cb605993a58ad8",
+  "prompts": {},
+  "sessions": {
+    "s_2014806473c2f3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2ac376eb-0ed0-4e26-820b-4ccd3dfd2db5",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
