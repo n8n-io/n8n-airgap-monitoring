@@ -1,0 +1,29 @@
+README.md
+  h_c63dce324dfc7b 13-14
+  s_2014806473c2f3::t_3a2c1c66cd44fb 15-26,29,32-39
+  s_2014806473c2f3::t_0fc528fe1c1bdc 27-28
+  s_2014806473c2f3::t_def20da000f03f 31
+  s_2014806473c2f3::t_53c492de1a301d 30
+  s_2014806473c2f3::t_ca63184b986379 40-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c807e76b8853cc745fe5b1e8e8fd3d7a342bb824",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_2014806473c2f3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2ac376eb-0ed0-4e26-820b-4ccd3dfd2db5",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
