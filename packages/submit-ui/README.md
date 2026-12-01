@@ -29,7 +29,6 @@ start-up and serves it with the overview:
   token, and can't be changed in the browser. Without it Submit stays disabled.
 - **Each pending month's license consumer ids**, also from the overview. The
   page sends them to n8n in the `x-n8n-consumer-ids` header, comma-separated.
-  The header is empty when the month's reports carried no license certificate.
 - **A Content-Security-Policy** header, set by the API on the page, that only
   allows requests to this service and to the destination's origin.
 
