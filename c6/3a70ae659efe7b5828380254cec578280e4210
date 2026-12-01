@@ -1,0 +1,24 @@
+.github/workflows/release-publish.yml
+  s_03c165bc407af8::t_46a12296acf2c6 108-113,117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c63a70ae659efe7b5828380254cec578280e4210",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_03c165bc407af8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb5d867d-aab3-4b81-9276-50533543ca74",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
