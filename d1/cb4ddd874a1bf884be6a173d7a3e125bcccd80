@@ -1,0 +1,35 @@
+.github/workflows/release-publish.yml
+  s_e30bbd0d9193b7::t_f29edff2a986e0 15,69-77,82,85,137,144
+.github/workflows/release-alpha.yml
+  s_e30bbd0d9193b7::t_2f3831f0f7e78a 19,36,44-53
+.github/workflows/build-image.yml
+  s_e30bbd0d9193b7::t_7355bbbfbe6f56 1-134
+.github/workflows/release-prep.yml
+  s_e30bbd0d9193b7::t_179480d0a4b1c0 131-132
+docs/RELEASE.md
+  s_e30bbd0d9193b7::t_d15cef2ba3bf2b 99-101
+  s_e30bbd0d9193b7::t_3f6c447e5d70c9 56-59
+.github/workflows/push-pr-image.yml
+  s_e30bbd0d9193b7::t_f30226e4e5a5d3 33-36,38-40,65-74,76-79,83-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d1cb4ddd874a1bf884be6a173d7a3e125bcccd80",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_e30bbd0d9193b7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "455c7e45-e3fa-4f51-b68a-358f2e9cbfaf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
