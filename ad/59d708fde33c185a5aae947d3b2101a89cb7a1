@@ -1,0 +1,19 @@
+README.md
+  s_a7ef0fbbd24f0e::t_e2d06404b71538 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad59d708fde33c185a5aae947d3b2101a89cb7a1",
+  "prompts": {},
+  "sessions": {
+    "s_a7ef0fbbd24f0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8f1840c4-0efc-4b76-9aeb-8a8bd68c4454",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
