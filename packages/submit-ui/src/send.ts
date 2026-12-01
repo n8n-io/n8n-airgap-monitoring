@@ -57,6 +57,7 @@ export async function sendMonth(pending: PendingMonth, destinationUrl: string): 
   if (response.status === 403) {
     throw new Error(
       `The collected data in ${name} does not pass n8n's validation (HTTP ${response.status}). ` +
+        'This usually means that your n8n instances are not actually using an airgapped license. ' +
         'Please reach out to n8n for support. The month stays pending.',
     )
   }
