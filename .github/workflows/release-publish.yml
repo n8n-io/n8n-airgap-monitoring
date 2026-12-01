@@ -105,9 +105,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Release tags sit on their release/* branch, off main, so no tag is an
+          # ancestor of the next one and GitHub's own previous-tag lookup finds
+          # nothing, listing every PR ever merged. Prep guarantees this version is
+          # newer than every published one, so the latest release is its predecessor.
+          PREVIOUS=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 \
+            --json tagName --jq '.[0].tagName // empty')
           gh release create "v${VERSION}" \
             --title "v${VERSION}" \
             --generate-notes \
+            ${PREVIOUS:+--notes-start-tag "$PREVIOUS"} \
             --notes "## Docker Image
 
           - \`${IMAGE}:${VERSION}\`
