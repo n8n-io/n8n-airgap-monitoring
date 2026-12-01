@@ -128,7 +128,8 @@ jobs:
           context: .
           platforms: linux/amd64
           push: false
-          cache-from: type=gha
+          # The amd64 leg's cache from build-image.yml.
+          cache-from: type=gha,scope=image-amd64
 
       - name: Create release branch
         run: git push origin HEAD:refs/heads/release/${{ steps.bump.outputs.version }}
