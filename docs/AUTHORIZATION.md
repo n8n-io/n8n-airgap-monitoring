@@ -40,7 +40,7 @@ The page sends each month to `N8N_MONITORING_REPORT_DESTINATION_URL`, a URL
 that comes from n8n and is set on the service, with the month it carries as
 the query parameter `month=YYYY-MM`. The request carries no secret. It names
 the license consumer ids in the month's report in the header
-`x-n8n-consumer-ids`, comma-separated and sorted. These are the distinct `consumerIds` of the report's instances, so the
+`x-n8n-consumer-ids`, comma-separated. These are the distinct `consumerIds` of the report's instances, so the
 header is empty when no report in the month was authenticated with a license
 certificate, as in token mode. The page receives the URL and each month's ids
 from `GET /api/v1/submissions`. The service sets a
