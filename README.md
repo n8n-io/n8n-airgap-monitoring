@@ -24,8 +24,11 @@ flowchart LR
         n3 -- "daily usage report" --> mon
     end
 
-    browser["Browser of a customer employee<br/>(path / of n8n-airgap-monitoring)"]
+    user(["👤 Customer employee"])
+    browser["Browser<br/>(path / of n8n-airgap-monitoring)"]
     n8n["n8n server<br/>(N8N_MONITORING_REPORT_DESTINATION_URL)"]
+
+    user --- browser
 
     browser -- "get monthly usage data<br/>(using N8N_MONITORING_READ_TOKEN)" --> mon
     browser -- "send monthly usage" --> n8n
