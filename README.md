@@ -10,6 +10,36 @@ Sequence diagrams of both flows, reporting and downloading, are in
 
 See also the user guide at [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
+## Airgap Monitoring at a glance
+
+```mermaid
+flowchart LR
+    subgraph airgap["Customer's airgapped environment"]
+        n1["n8n instance"]
+        n2["n8n instance"]
+        n3["n8n instance"]
+        mon["n8n-airgap-monitoring<br/>(one replica, SQLite volume)"]
+        n1 -- "daily usage report" --> mon
+        n2 -- "daily usage report" --> mon
+        n3 -- "daily usage report" --> mon
+    end
+
+    browser["Browser of a customer employee<br/>(path / of n8n-airgap-monitoring)"]
+    n8n["n8n server<br/>(N8N_MONITORING_REPORT_DESTINATION_URL)"]
+
+    browser -- "get monthly usage data<br/>(using N8N_MONITORING_READ_TOKEN)" --> mon
+    browser -- "send monthly usage" --> n8n
+```
+
+Nothing inside the airgapped environment opens a connection to the outside.
+The n8n instances report to the monitoring service, and the service only
+answers requests. Once a month, a customer employee opens the submit page in a
+browser that can reach both the monitoring service and n8n. The browser reads
+the month's usage from the service and sends it to n8n itself.
+
+The diagram shows three n8n instances, but the setup is the same for a single
+one.
+
 ## Configuration
 
 | Variable | Required | Default | Description |
