@@ -68,7 +68,7 @@ pnpm --filter submit-ui dev
 Open the URL Vite prints and enter `dev-read-token`. The destination is read
 when the API starts, so restart terminal 1 to change it. To send to a real n8n
 webhook instead, point `N8N_MONITORING_REPORT_DESTINATION_URL` at it. The webhook has to
-allow CORS from the page's origin, including the `x-n8n-consumer-ids` header.
+allow CORS from the page's origin, including the `content-type` and `x-n8n-consumer-ids` headers.
 
 ### Test data
 
