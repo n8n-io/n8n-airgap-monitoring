@@ -50,7 +50,7 @@ one.
 | `N8N_MONITORING_READ_TOKEN` | yes | — | Bearer token required to download the usage report from `GET /api/v1/report` and to login on the form for submitting usage. The service refuses to start without it. |
 | `N8N_MONITORING_WRITE_TOKEN` | no | — | Selects the authentication mode of `POST /api/v1/instance-reports`. Set: instances must present it as a bearer token and license certificates are not accepted. Unset: instances authenticate with their license certificate. |
 | `N8N_DB_PATH` | no | `./data/database.sqlite` | SQLite file holding the usage events. Point this at a mounted volume so reports survive container restarts. |
-| `N8N_MONITORING_REPORT_DESTINATION_URL` | no | — | The n8n URL the submit page sends monthly usage to, provided by n8n. Without it the submit page cannot submit. |
+| `N8N_MONITORING_REPORT_DESTINATION_URL` | yes, for sending data to n8n | — | The n8n URL the submit page sends monthly usage to. You get this URL from n8n. Without it the submit page cannot submit. No data is ever sent to n8n automatically. |
 
 A reporting n8n instance authenticates with its n8n license certificate, or,
 if you set a write token, with that token alone. See
