@@ -27,6 +27,10 @@ export interface PendingMonth {
   instances: number;
   complete: number;
   missing: MissingInstance[];
+  /**
+   * Distinct license consumer ids in the month's report.
+   */
+  consumerIds: string[];
 }
 
 /** A month with data that cannot be submitted yet. */
@@ -59,6 +63,8 @@ interface InstanceSummary {
   months: Set<string>;
   /** Its last daily date in each month. */
   lastDailyByMonth: Map<string, string>;
+  /** Consumer ids of its reports by the month they were received in, the report's `consumerIds` rule. */
+  consumerIdsByMonth: Map<string, Set<string>>;
 }
 
 export class SubmissionService {
@@ -108,9 +114,14 @@ export class SubmissionService {
 function summarize(rows: InstanceReportRow[]): InstanceSummary {
   const months = new Set<string>();
   const lastDailyByMonth = new Map<string, string>();
+  const consumerIdsByMonth = new Map<string, Set<string>>();
   let firstDay: string | undefined;
 
   for (const row of rows) {
+    if (row.consumerId !== null) {
+      const received = row.receivedAt.slice(0, 7);
+      consumerIdsByMonth.set(received, (consumerIdsByMonth.get(received) ?? new Set()).add(row.consumerId));
+    }
     for (const point of row.dataPoints) {
       // Same rule as the report's start/end filter: a daily by its date, a total by its arrival day.
       const day = point.kind === "daily" ? point.date : row.receivedAt.slice(0, 10);
@@ -134,6 +145,7 @@ function summarize(rows: InstanceReportRow[]): InstanceSummary {
     firstDay: firstDay ?? first.receivedAt.slice(0, 10),
     months,
     lastDailyByMonth,
+    consumerIdsByMonth,
   };
 }
 
@@ -143,10 +155,14 @@ function summarize(rows: InstanceReportRow[]): InstanceSummary {
  */
 function checkMonth(month: string, instances: InstanceSummary[]): PendingMonth {
   const { start, end } = monthBounds(month);
-  const pendingMonth: PendingMonth = { month, start, end, instances: 0, complete: 0, missing: [] };
+  const pendingMonth: PendingMonth = { month, start, end, instances: 0, complete: 0, missing: [], consumerIds: [] };
+  const consumerIds = new Set<string>();
 
   for (const instance of instances.filter(({ months }) => months.has(month))) {
     pendingMonth.instances += 1;
+    for (const consumerId of instance.consumerIdsByMonth.get(month) ?? []) {
+      consumerIds.add(consumerId);
+    }
     const lastDay = instance.lastDailyByMonth.get(month) ?? null;
     if (lastDay === end) {
       pendingMonth.complete += 1;
@@ -155,6 +171,7 @@ function checkMonth(month: string, instances: InstanceSummary[]): PendingMonth {
     }
   }
 
+  pendingMonth.consumerIds = [...consumerIds].sort();
   return pendingMonth;
 }
 

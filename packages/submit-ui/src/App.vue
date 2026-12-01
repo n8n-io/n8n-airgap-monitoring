@@ -25,9 +25,9 @@ const sendStates = reactive<Record<string, SendState>>({})
 /** When n8n acknowledged a month in this visit, until the reload brings the server's time. */
 const sentAt = reactive<Record<string, string>>({})
 
-const destination = computed(() => overview.value?.destination ?? null)
+const destinationUrl = computed(() => overview.value?.destinationUrl ?? null)
 const pendingCount = computed(() => overview.value?.pending.length ?? 0)
-const canSubmit = computed(() => destination.value !== null && pendingCount.value > 0)
+const canSubmit = computed(() => destinationUrl.value !== null && pendingCount.value > 0)
 
 const submitLabel = computed(() =>
   pendingCount.value === 1 ? 'Submit 1 month' : `Submit ${pendingCount.value} months`,
@@ -105,7 +105,7 @@ async function logIn(): Promise<void> {
 
 /** Oldest month first; stops at the first failure, which leaves that month and the later ones pending. */
 async function submitAll(): Promise<void> {
-  const target = destination.value
+  const target = destinationUrl.value
   if (target === null) {
     return
   }
@@ -200,9 +200,8 @@ async function submitAll(): Promise<void> {
             {{ sending ? 'Sending…' : pendingCount === 0 ? 'Nothing to submit' : submitLabel }}
           </button>
           <p v-if="progress" class="status" role="status">{{ progress }}</p>
-          <p v-else-if="destination === null" class="status">
-            Not configured: set <code>N8N_MONITORING_REPORT_DESTINATION_URL</code> and
-            <code>N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN</code> on this service.
+          <p v-else-if="destinationUrl === null" class="status">
+            Not configured: set <code>N8N_MONITORING_REPORT_DESTINATION_URL</code> on this service.
           </p>
           <p v-else-if="pendingCount === 0 && !sending" class="status">
             Every month that can be submitted has been sent.

@@ -12,6 +12,7 @@ export interface PendingMonth {
   instances: number
   complete: number
   missing: MissingInstance[]
+  consumerIds: string[]
 }
 
 export interface Submission {
@@ -28,18 +29,15 @@ export interface UpcomingMonth {
   collectedUpTo: string | null
 }
 
-/** Where Submit sends the data, from the service's environment. Mirrors apps/api/src/plugins/config.ts. */
-export interface ReportDestination {
-  url: string
-  authToken: string
-}
-
 export interface SubmissionsOverview {
   pending: PendingMonth[]
   upcoming: UpcomingMonth[]
   submitted: Submission[]
-  /** Null when the service runs without N8N_MONITORING_REPORT_DESTINATION_URL. */
-  destination: ReportDestination | null
+  /**
+   * Where Submit sends the data.
+   * Configured via N8N_MONITORING_REPORT_DESTINATION_URL
+   */
+  destinationUrl: string | null
 }
 
 /** Where a month stands while Submit runs. */

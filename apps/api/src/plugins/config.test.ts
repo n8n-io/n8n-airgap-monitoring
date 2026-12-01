@@ -13,36 +13,32 @@ async function load() {
   return fastify.config;
 }
 
-function stubDestination(url: string | undefined, authToken: string | undefined) {
+function stubDestination(url: string | undefined) {
   vi.stubEnv("N8N_MONITORING_READ_TOKEN", "read");
   vi.stubEnv("N8N_MONITORING_REPORT_DESTINATION_URL", url);
-  vi.stubEnv("N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN", authToken);
 }
 
-test("has no report destination when neither variable is set", async () => {
-  stubDestination(undefined, undefined);
+test.each([
+  ["unset", undefined],
+  ["blank", "  "],
+])("has no report destination when the URL is %s", async (_name, url) => {
+  stubDestination(url);
 
-  expect((await load()).reportDestination).toBeUndefined();
+  expect((await load()).reportDestinationUrl).toBeUndefined();
 });
 
-test("reads the report destination and its auth token, trimmed", async () => {
-  stubDestination(" https://n8n.example.com/webhook/usage ", " secret ");
+test("reads the report destination URL, trimmed", async () => {
+  stubDestination(" https://n8n.example.com/webhook/usage ");
 
-  expect((await load()).reportDestination).toEqual({
-    url: "https://n8n.example.com/webhook/usage",
-    authToken: "secret",
-  });
+  expect((await load()).reportDestinationUrl).toBe("https://n8n.example.com/webhook/usage");
 });
 
 test.each([
-  ["the auth token is missing", "https://n8n.example.com/webhook/usage", undefined, /AUTH_TOKEN must be set/],
-  ["the auth token is blank", "https://n8n.example.com/webhook/usage", "  ", /AUTH_TOKEN must be set/],
-  ["the URL is missing", undefined, "secret", /REPORT_DESTINATION_URL must be set/],
-  ["the URL is not absolute", "n8n.example.com/webhook", "secret", /absolute http/],
-  ["the URL has no scheme but a port", "localhost:5678/webhook", "secret", /absolute http/],
-  ["the URL is not http(s)", "ftp://n8n.example.com/usage", "secret", /absolute http/],
-])("refuses to start when %s", async (_name, url, authToken, message) => {
-  stubDestination(url, authToken);
+  ["is not absolute", "n8n.example.com/webhook"],
+  ["has no scheme but a port", "localhost:5678/webhook"],
+  ["is not http(s)", "ftp://n8n.example.com/usage"],
+])("refuses to start when the URL %s", async (_name, url) => {
+  stubDestination(url);
 
-  await expect(load()).rejects.toThrow(message);
+  await expect(load()).rejects.toThrow(/absolute http/);
 });

@@ -38,7 +38,7 @@ test("serves the overview with the read token", async () => {
   const res = await app.inject({ method: "GET", url: URL, headers: READ });
 
   expect(res.statusCode).toBe(200);
-  expect(res.json()).toEqual({ pending: [], upcoming: [], submitted: [], destination: null });
+  expect(res.json()).toEqual({ pending: [], upcoming: [], submitted: [], destinationUrl: null });
 });
 
 test("sorts months into submitted, pending and upcoming", async () => {
@@ -63,7 +63,17 @@ test("sorts months into submitted, pending and upcoming", async () => {
 
   expect(res.json()).toEqual({
     submitted: [{ month: "2026-08", submittedAt: "2026-10-05T12:00:00.000Z" }],
-    pending: [{ month: "2026-09", start: "2026-09-01", end: "2026-09-30", instances: 1, complete: 1, missing: [] }],
+    pending: [
+      {
+        month: "2026-09",
+        start: "2026-09-01",
+        end: "2026-09-30",
+        instances: 1,
+        complete: 1,
+        missing: [],
+        consumerIds: [],
+      },
+    ],
     upcoming: [
       {
         month: "2026-10",
@@ -74,7 +84,7 @@ test("sorts months into submitted, pending and upcoming", async () => {
         collectedUpTo: "2026-10-04",
       },
     ],
-    destination: null,
+    destinationUrl: null,
   });
 });
 
@@ -106,6 +116,7 @@ test("lists the instances that did not deliver a pending month's last day", asyn
       instances: 2,
       complete: 1,
       missing: [{ instanceId: "stopped", label: "staging", lastDay: "2026-09-12" }],
+      consumerIds: [],
     },
   ]);
 });
@@ -144,17 +155,49 @@ test("keeps the month that just ended upcoming on the 1st, since some instance m
   ]);
 });
 
-test("hands the report destination and its auth token to the page", async () => {
+test("lists a pending month's consumer ids, the same ones its report carries", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-10-05T12:00:00.000Z"));
+  const app = await build();
+  const ID_A = "aaaaaaaa-0000-4000-8000-000000000000";
+  const ID_B = "bbbbbbbb-0000-4000-8000-000000000000";
+  const ID_OCTOBER = "cccccccc-0000-4000-8000-000000000000";
+  const daily = (date: string) => [{ kind: "daily" as const, name: "billableExecutions", value: 1, date }];
+  for (const row of [
+    // Swapped its license during the month.
+    { instanceId: "instance-1", batchId: "batch-1", date: "2026-09-10", day: "2026-09-11", consumerId: ID_B },
+    { instanceId: "instance-1", batchId: "batch-2", date: "2026-09-11", day: "2026-09-12", consumerId: ID_A },
+    // A report stored without a consumer id, as token mode and rows from before the column do:
+    // it must not add an entry to the list, such as null or an empty string.
+    { instanceId: "instance-1", batchId: "batch-3", date: "2026-09-12", day: "2026-09-13", consumerId: null },
+    // Shares a license with instance-1.
+    { instanceId: "instance-2", batchId: "batch-1", date: "2026-09-10", day: "2026-09-11", consumerId: ID_A },
+    // September's last day arrives in October: its data is in the month, its id is not.
+    { instanceId: "instance-2", batchId: "batch-2", date: "2026-09-30", day: "2026-10-01", consumerId: ID_OCTOBER },
+  ]) {
+    await insertRow(app, { ...row, dataPoints: daily(row.date), receivedAt: `${row.day}T00:00:00.000Z` });
+  }
+
+  const overview = await app.inject({ method: "GET", url: URL, headers: READ });
+  const report = await app.inject({
+    method: "GET",
+    url: "/api/v1/report?start=2026-09-01&end=2026-09-30",
+    headers: READ,
+  });
+
+  const [september] = overview.json().pending;
+  expect(september.consumerIds).toEqual([ID_A, ID_B]);
+  const inReport = report.json().data.instances.flatMap((instance: { consumerIds: string[] }) => instance.consumerIds);
+  expect(september.consumerIds).toEqual([...new Set(inReport)].sort());
+});
+
+test("hands the report destination URL to the page", async () => {
   vi.stubEnv("N8N_MONITORING_REPORT_DESTINATION_URL", "https://n8n.example.com/webhook/usage");
-  vi.stubEnv("N8N_MONITORING_REPORT_DESTINATION_AUTH_TOKEN", "destination-secret");
   const app = await build();
 
   const res = await app.inject({ method: "GET", url: URL, headers: READ });
 
-  expect(res.json().destination).toEqual({
-    url: "https://n8n.example.com/webhook/usage",
-    authToken: "destination-secret",
-  });
+  expect(res.json().destinationUrl).toBe("https://n8n.example.com/webhook/usage");
   expect(res.headers["cache-control"]).toBe("no-store");
 });
 

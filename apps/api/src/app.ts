@@ -52,7 +52,7 @@ const app: FastifyPluginAsync<AppOptions> = async (fastify, _opts): Promise<void
       setHeaders: (res) => {
         res.setHeader("x-frame-options", "DENY");
         // A header, not a <meta> tag in the built page: the destination is only known at start-up.
-        res.setHeader("content-security-policy", contentSecurityPolicy(fastify.config.reportDestination));
+        res.setHeader("content-security-policy", contentSecurityPolicy(fastify.config.reportDestinationUrl));
       },
     });
   } else {
