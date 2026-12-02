@@ -42,6 +42,14 @@ click the row shows the month's license consumer ids, which n8n asks for
 along with the file. The page records no submission in this mode, so months
 never show as pending or sent.
 
+With a destination URL the download is a fallback. When sending a month to
+n8n fails, pressing Submit retries it. If the same month fails a second time,
+every pending month gets the download button as well. This covers a
+destination that gives no answer (blocked, CORS, timeout) and any error
+status except 403, where n8n rejects the data itself. Months uploaded by hand
+stay pending here until a later Submit reaches n8n, which then reports them
+as already received.
+
 ## Authentication
 
 The page asks for the service's read token (`N8N_MONITORING_READ_TOKEN`) on
