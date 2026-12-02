@@ -10,6 +10,21 @@ import { formatMonth } from './format'
 /** Generous: a large fleet's month is megabytes even gzipped, and office uplinks are slow. */
 const SEND_TIMEOUT_MS = 5 * 60 * 1000
 
+const RETRY_HINT = 'The month stays pending, press Submit to retry.'
+
+/**
+ * The month did not get to n8n: no answer at all, or one that turned it down. Not thrown for a
+ * 403, where n8n rejects the data itself and another way of sending it would not help.
+ */
+export class DeliveryError extends Error {
+  readonly reason: string
+
+  constructor(reason: string) {
+    super(`${reason} ${RETRY_HINT}`)
+    this.reason = reason
+  }
+}
+
 /**
  * Sends one month to n8n exactly as this service reports it: the report stream is gzipped on its
  * way through and never parsed or changed, so the tab holds only the compressed bytes.
@@ -17,7 +32,7 @@ const SEND_TIMEOUT_MS = 5 * 60 * 1000
 export async function sendMonth(pending: PendingMonth, destinationUrl: string): Promise<void> {
   const name = formatMonth(pending.month)
 
-  const report = await authedFetch(reportUrl(pending))
+  const report = await authedFetch(reportUrl(pending.month))
   if (!report.ok || report.body === null) {
     throw new Error(
       `Could not read the usage data for ${name} from this service (HTTP ${report.status}).`,
@@ -47,9 +62,8 @@ export async function sendMonth(pending: PendingMonth, destinationUrl: string): 
     // The browser does not say more: offline, DNS, a proxy and a blocked CORS request look alike.
     const reason =
       error instanceof DOMException && error.name === 'TimeoutError' ? 'timed out' : 'failed'
-    throw new Error(
-      `Sending ${name} to n8n ${reason}. Check that this browser can open ${target.origin}. ` +
-        'The month stays pending, press Submit to retry.',
+    throw new DeliveryError(
+      `Sending ${name} to n8n ${reason}. Check that this browser can open ${target.origin}.`,
     )
   }
 
@@ -64,9 +78,7 @@ export async function sendMonth(pending: PendingMonth, destinationUrl: string): 
 
   // 409: n8n already has this month, e.g. its earlier answer never reached this browser.
   if (!response.ok && response.status !== 409) {
-    throw new Error(
-      `n8n did not accept ${name} (HTTP ${response.status}). The month stays pending, press Submit to retry.`,
-    )
+    throw new DeliveryError(`n8n did not accept ${name} (HTTP ${response.status}).`)
   }
 
   const notRecorded = (reason: string) =>

@@ -164,32 +164,6 @@ section {
   text-align: center;
 }
 
-.empty {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 20px;
-  border: 1px dashed var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-}
-
-.empty p {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.empty-icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--good-bg);
-  color: var(--good-text);
-  font-weight: 700;
-}
-
 .actions {
   margin-bottom: 20px;
 }
@@ -283,6 +257,22 @@ summary:focus-visible {
 
 .status {
   color: var(--text-secondary);
+}
+
+/* Before any instance has reported: in place of the actions and the month list. */
+.empty {
+  padding: 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.empty p + p {
+  margin-top: 4px;
 }
 
 .banner {

@@ -26,11 +26,30 @@ start-up and serves it with the overview:
 
 - **`N8N_MONITORING_REPORT_DESTINATION_URL`**, the n8n URL the page posts to,
   provided by n8n. It comes with `GET /api/v1/submissions`, behind the read
-  token, and can't be changed in the browser. Without it Submit stays disabled.
+  token, and can't be changed in the browser. Without it the page switches to
+  manual download, see below.
 - **Each pending month's license consumer ids**, also from the overview. The
   page sends them to n8n in the `x-n8n-consumer-ids` header, comma-separated.
 - **A Content-Security-Policy** header, set by the API on the page, that only
   allows requests to this service and to the destination's origin.
+
+## Manual download
+
+Without a destination URL the page sends nothing. Each finished month gets a
+download button instead of a status, which saves the month's
+`GET /api/v1/report` answer unchanged as `n8n-usage-YYYY-MM.json`. After the
+click the row shows the month's license consumer ids, which n8n asks for
+along with the file. The page records no submission in this mode, so months
+never show as pending or sent.
+
+With a destination URL the download is a fallback. When sending a month to
+n8n fails, pressing Submit retries it. If the same month fails a second time,
+every pending month gets the download button as well. This covers a
+destination that gives no answer (blocked, CORS, timeout) and any error
+status except two: 403, where n8n rejects the data itself, and 409, where n8n
+already has the month and the page records it as sent. Months uploaded by
+hand stay pending here until a later Submit reaches n8n, which then answers
+409 for them.
 
 ## Authentication
 
