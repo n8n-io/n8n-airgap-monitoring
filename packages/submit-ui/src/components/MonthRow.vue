@@ -181,7 +181,6 @@ li:last-child::before {
   min-width: 0;
 }
 
-/* Below the month's text and its download button, across the row, set apart so it isn't missed. */
 .consumer-ids {
   flex-basis: 100%;
   margin: 10px 0 2px;
@@ -194,7 +193,6 @@ li:last-child::before {
   overflow-wrap: anywhere;
 }
 
-/* The ids on their own line, under the colon. */
 .consumer-ids code {
   display: block;
   margin-top: 4px;
