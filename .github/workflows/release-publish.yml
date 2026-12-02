@@ -11,11 +11,8 @@ permissions:
   pull-requests: write
   packages: write
 
-env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/n8n-airgap-monitoring
-
 jobs:
-  publish-image:
+  prepare:
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     outputs:
@@ -69,41 +66,23 @@ jobs:
       - name: Lint, typecheck, build & test
         uses: ./.github/actions/test
 
-      - name: Log in to GHCR
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@1f40c72289eff860ee54a304f1438e3cff362e0a # v4.3.0
-        with:
-          platforms: arm64
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
-
-      - name: Build and push
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
-        with:
-          context: .
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: |
-            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
-            ${{ env.IMAGE }}:latest
-            ${{ env.IMAGE }}:stable
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+  publish-image:
+    needs: prepare
+    uses: ./.github/workflows/build-image.yml
+    with:
+      ref: ${{ github.event.pull_request.merge_commit_sha }}
+      tags: |
+        ${{ needs.prepare.outputs.version }}
+        latest
+        stable
 
   # Separate job so the image publish is what the bookkeeping below depends on,
   # and a failure here leaves the already-public image traceable via a re-run.
   release-metadata:
-    needs: publish-image
+    needs: [prepare, publish-image]
     runs-on: ubuntu-latest
     env:
-      VERSION: ${{ needs.publish-image.outputs.version }}
+      VERSION: ${{ needs.prepare.outputs.version }}
       IMAGE: ghcr.io/${{ github.repository_owner }}/n8n-airgap-monitoring
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -126,9 +105,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Release tags sit on their release/* branch, off main, so no tag is an
+          # ancestor of the next one and GitHub's own previous-tag lookup finds
+          # nothing, listing every PR ever merged. Prep guarantees this version is
+          # newer than every published one, so the latest release is its predecessor.
+          PREVIOUS=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 \
+            --json tagName --jq '.[0].tagName // empty')
           gh release create "v${VERSION}" \
             --title "v${VERSION}" \
             --generate-notes \
+            ${PREVIOUS:+--notes-start-tag "$PREVIOUS"} \
             --notes "## Docker Image
 
           - \`${IMAGE}:${VERSION}\`
@@ -155,11 +141,11 @@ jobs:
             -- package.json apps/api/package.json docs/charts/airgap-monitoring/Chart.yaml
 
   release-sbom:
-    needs: [publish-image, release-metadata]
+    needs: [prepare, release-metadata]
     permissions:
       contents: write
       id-token: write
       attestations: write
     uses: ./.github/workflows/release-sbom.yml
     with:
-      version: ${{ needs.publish-image.outputs.version }}
+      version: ${{ needs.prepare.outputs.version }}

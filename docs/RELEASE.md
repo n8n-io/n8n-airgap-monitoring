@@ -53,10 +53,10 @@ the `v{version}` git tag names the code it was built from.
 `release-alpha` runs on every push to `main` that changes something in the image:
 `apps/api/**`, the `Dockerfile`, the root `package.json`, the lockfile, the
 workspace and turbo config, or the workflow itself. It runs the full test suite,
-builds for `linux/amd64` and `linux/arm64`, and pushes `alpha` and the full commit
-sha. A docs-only merge produces no image, so not every commit on `main` has a sha
-tag. Run the workflow manually to build a commit the filter skipped, or with
-"push" disabled for a dry run.
+builds `linux/amd64` and `linux/arm64` each on a native runner, and pushes
+`alpha` and the full commit sha. A docs-only merge produces no image, so not
+every commit on `main` has a sha tag. Run the workflow manually to build a commit
+the filter skipped, or with "push" disabled for a dry run.
 
 ## PR test image
 
@@ -96,9 +96,9 @@ the PR is done with.
    the workflow's own `GITHUB_TOKEN`, and GitHub does not start workflows for
    events caused by that token. The prep run already validated the commit; close
    and reopen the PR if you want the CI check on the PR itself.
-4. Merge the PR. This triggers `Release Publish`, whose `publish-image` job runs
-   the tests and then builds and pushes the multi-arch image as `{version}`,
-   `latest`, and `stable`.
+4. Merge the PR. This triggers `Release Publish`, whose `prepare` job runs the
+   tests and whose `publish-image` job then builds and pushes the multi-arch
+   image as `{version}`, `latest`, and `stable`.
 
    The job builds from the PR's merge commit rather than from the base branch by
    name, and takes the version from the base branch name (`release/{version}`)
