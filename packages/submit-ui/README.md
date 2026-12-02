@@ -46,9 +46,10 @@ With a destination URL the download is a fallback. When sending a month to
 n8n fails, pressing Submit retries it. If the same month fails a second time,
 every pending month gets the download button as well. This covers a
 destination that gives no answer (blocked, CORS, timeout) and any error
-status except 403, where n8n rejects the data itself. Months uploaded by hand
-stay pending here until a later Submit reaches n8n, which then reports them
-as already received.
+status except two: 403, where n8n rejects the data itself, and 409, where n8n
+already has the month and the page records it as sent. Months uploaded by
+hand stay pending here until a later Submit reaches n8n, which then answers
+409 for them.
 
 ## Authentication
 
