@@ -33,7 +33,6 @@ const deliveryFailures = reactive<Record<string, number>>({})
  * pending month can be downloaded and uploaded to n8n by hand instead.
  */
 const downloadFallback = computed(() => Object.values(deliveryFailures).some((count) => count >= 2))
-/** Months whose download is running. */
 const monthsBeingDownloaded = reactive(new Set<string>())
 
 const destinationUrl = computed(() => overview.value?.destinationUrl ?? null)
