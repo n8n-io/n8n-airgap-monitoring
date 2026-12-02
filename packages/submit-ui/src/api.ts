@@ -40,6 +40,12 @@ export interface SubmissionsOverview {
   destinationUrl: string | null
 }
 
+/**
+ * How a month's report gets to n8n: sent by this page to the destination URL, or, without one,
+ * downloaded by the operator and uploaded to n8n by hand.
+ */
+export type ReportingMode = 'browser-submit' | 'manual-download'
+
 /** Where a month stands while Submit runs. */
 export type SendState = 'sending' | 'sent' | 'failed'
 
@@ -83,8 +89,10 @@ export async function fetchOverview(): Promise<SubmissionsOverview> {
 }
 
 /** The month's usage report, exactly as GET /api/v1/report serves it. */
-export function reportUrl({ start, end }: PendingMonth): string {
-  return `/api/v1/report?start=${start}&end=${end}`
+export function reportUrl(month: string): string {
+  const [year = 0, number = 1] = month.split('-').map(Number)
+  const lastDay = new Date(Date.UTC(year, number, 0)).getUTCDate()
+  return `/api/v1/report?start=${month}-01&end=${month}-${lastDay}`
 }
 
 export async function recordSubmission(month: string): Promise<Response> {

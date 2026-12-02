@@ -3,12 +3,14 @@ import { computed, reactive, ref } from 'vue'
 import {
   fetchOverview,
   type MonthRow,
+  type ReportingMode,
   type SendState,
   type SubmissionsOverview,
   setToken,
   UnauthorizedError,
 } from './api'
 import MonthRowItem from './components/MonthRow.vue'
+import { downloadMonth } from './download'
 import { sendMonth } from './send'
 
 /** Set once the service accepted the read token; a page load starts without it. */
@@ -18,14 +20,19 @@ const loginError = ref('')
 const loggingIn = ref(false)
 const overview = ref<SubmissionsOverview>()
 const loadError = ref('')
-const sendError = ref('')
+const actionError = ref('')
 const progress = ref('')
 const sending = ref(false)
 const sendStates = reactive<Record<string, SendState>>({})
 /** When n8n acknowledged a month in this visit, until the reload brings the server's time. */
 const sentAt = reactive<Record<string, string>>({})
+/** Months whose download is running. */
+const downloading = reactive(new Set<string>())
 
 const destinationUrl = computed(() => overview.value?.destinationUrl ?? null)
+const reportingMode = computed<ReportingMode>(() =>
+  destinationUrl.value === null ? 'manual-download' : 'browser-submit',
+)
 const pendingCount = computed(() => overview.value?.pending.length ?? 0)
 const canSubmit = computed(() => destinationUrl.value !== null && pendingCount.value > 0)
 
@@ -103,6 +110,22 @@ async function logIn(): Promise<void> {
   }
 }
 
+async function download(month: string): Promise<void> {
+  downloading.add(month)
+  actionError.value = ''
+  try {
+    await downloadMonth(month)
+  } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      logOut()
+      return
+    }
+    actionError.value = messageOf(error)
+  } finally {
+    downloading.delete(month)
+  }
+}
+
 /** Oldest month first; stops at the first failure, which leaves that month and the later ones pending. */
 async function submitAll(): Promise<void> {
   const target = destinationUrl.value
@@ -110,7 +133,7 @@ async function submitAll(): Promise<void> {
     return
   }
   sending.value = true
-  sendError.value = ''
+  actionError.value = ''
   progress.value = ''
   for (const month of Object.keys(sendStates)) {
     delete sendStates[month]
@@ -133,7 +156,7 @@ async function submitAll(): Promise<void> {
       return
     }
     sendStates[current] = 'failed'
-    sendError.value = messageOf(error)
+    actionError.value = messageOf(error)
   } finally {
     // After a rejected token the page is back at the prompt, nothing to reload.
     if (authenticated.value) {
@@ -157,7 +180,17 @@ async function submitAll(): Promise<void> {
     <header class="hero">
       <p class="eyebrow">n8n Airgap monitoring</p>
       <h1>Submit usage to n8n</h1>
-      <p class="lead">
+      <!-- Until the overview is loaded the mode is unknown, the intro text should match either case. -->
+      <p v-if="!overview" class="lead">
+        Report the usage of every finished month to n8n. The monitoring service itself makes no
+        outbound request.
+      </p>
+      <p v-else-if="reportingMode === 'manual-download'" class="lead">
+        Download the usage report of every finished month and upload it to n8n, together with the
+        license consumer IDs shown after each download. The monitoring service itself makes no
+        outbound request.
+      </p>
+      <p v-else class="lead">
         Sends the usage report of every finished month to n8n, exactly as this service reports it.
         The data leaves through this browser, the monitoring service itself makes no outbound
         request.
@@ -187,9 +220,16 @@ async function submitAll(): Promise<void> {
     </form>
     <p v-else-if="loadError" class="banner error" role="alert">{{ loadError }}</p>
     <p v-else-if="!overview" class="muted">Loading…</p>
+    <div v-else-if="rows.length === 0" class="empty">
+      <p><strong>No usage recorded yet</strong></p>
+      <p class="status">
+        Months show up here once your n8n instances start reporting to this monitoring service.
+      </p>
+    </div>
     <template v-else>
-      <div class="actions">
-        <div class="action-bar">
+      <!-- In manual-download mode there is only an error to show here, if any. -->
+      <div v-if="reportingMode === 'browser-submit' || actionError" class="actions">
+        <div v-if="reportingMode === 'browser-submit'" class="action-bar">
           <button
             type="button"
             class="primary large"
@@ -200,14 +240,11 @@ async function submitAll(): Promise<void> {
             {{ sending ? 'Sending…' : pendingCount === 0 ? 'Nothing to submit' : submitLabel }}
           </button>
           <p v-if="progress" class="status" role="status">{{ progress }}</p>
-          <p v-else-if="destinationUrl === null" class="status">
-            Not configured: set <code>N8N_MONITORING_REPORT_DESTINATION_URL</code> on this service.
-          </p>
           <p v-else-if="pendingCount === 0 && !sending" class="status">
             Every month that can be submitted has been sent.
           </p>
         </div>
-        <p v-if="sendError" class="banner error" role="alert">{{ sendError }}</p>
+        <p v-if="actionError" class="banner error" role="alert">{{ actionError }}</p>
       </div>
 
       <ol class="months">
@@ -217,6 +254,9 @@ async function submitAll(): Promise<void> {
           :row="row"
           :state="sendStates[row.month]"
           :sent-at="sentAt[row.month]"
+          :reporting-mode="reportingMode"
+          :downloading="downloading.has(row.month)"
+          @download="download(row.month)"
         />
       </ol>
     </template>

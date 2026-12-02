@@ -17,7 +17,7 @@ const SEND_TIMEOUT_MS = 5 * 60 * 1000
 export async function sendMonth(pending: PendingMonth, destinationUrl: string): Promise<void> {
   const name = formatMonth(pending.month)
 
-  const report = await authedFetch(reportUrl(pending))
+  const report = await authedFetch(reportUrl(pending.month))
   if (!report.ok || report.body === null) {
     throw new Error(
       `Could not read the usage data for ${name} from this service (HTTP ${report.status}).`,
