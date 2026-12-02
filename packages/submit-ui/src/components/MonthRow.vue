@@ -10,13 +10,22 @@ const props = defineProps<{
   /** Only in browser-submit mode: where the month stands while Submit runs. */
   state?: SendState
   sentAt?: string
-  /** Only in manual-download mode: the month's download is running. */
+  /** In browser-submit mode: sending failed repeatedly, so pending months can be downloaded too. */
+  downloadFallback?: boolean
+  /** The month's download is running. */
   downloading?: boolean
 }>()
 
 const emit = defineEmits<{ download: [] }>()
 
 const manual = computed(() => props.reportingMode === 'manual-download')
+
+/** Only finished months: an unfinished one would be a partial report. */
+const canDownload = computed(() =>
+  manual.value
+    ? props.row.kind !== 'upcoming'
+    : props.downloadFallback === true && props.row.kind === 'pending',
+)
 
 /** Shown once the operator downloads the month: n8n asks for the ids along with the file. */
 const showConsumerIds = ref(false)
@@ -103,16 +112,15 @@ function lastDayText(instance: MissingInstance): string {
         </template>
       </div>
 
-      <!-- Only finished months: an unfinished one would be a partial report. -->
       <IconButton
-        v-if="manual && row.kind !== 'upcoming'"
+        v-if="canDownload"
         icon="download"
         :label="`Download ${formatMonth(row.month)}`"
         :disabled="downloading"
         @click="download"
       />
 
-      <p v-if="manual && showConsumerIds && row.kind === 'pending'" class="consumer-ids">
+      <p v-if="canDownload && showConsumerIds && row.kind === 'pending'" class="consumer-ids">
         <template v-if="row.pending.consumerIds.length > 0">
           License consumer IDs to enter when uploading this file:
           <code>{{ row.pending.consumerIds.join(', ') }}</code>

@@ -11,7 +11,7 @@ import {
 } from './api'
 import MonthRowItem from './components/MonthRow.vue'
 import { downloadMonth } from './download'
-import { sendMonth } from './send'
+import { DeliveryError, sendMonth } from './send'
 
 /** Set once the service accepted the read token; a page load starts without it. */
 const authenticated = ref(false)
@@ -26,6 +26,13 @@ const sending = ref(false)
 const sendStates = reactive<Record<string, SendState>>({})
 /** When n8n acknowledged a month in this visit, until the reload brings the server's time. */
 const sentAt = reactive<Record<string, string>>({})
+/** How often each month did not get to n8n in this visit. */
+const deliveryFailures = reactive<Record<string, number>>({})
+/**
+ * A month failed again on the retry: sending from this browser may not work at all, so every
+ * pending month can be downloaded and uploaded to n8n by hand instead.
+ */
+const downloadFallback = computed(() => Object.values(deliveryFailures).some((count) => count >= 2))
 const monthsBeingDownloaded = reactive(new Set<string>())
 
 const destinationUrl = computed(() => overview.value?.destinationUrl ?? null)
@@ -156,6 +163,15 @@ async function submitAll(): Promise<void> {
     }
     sendStates[current] = 'failed'
     actionError.value = messageOf(error)
+    if (error instanceof DeliveryError) {
+      const failures = (deliveryFailures[current] ?? 0) + 1
+      deliveryFailures[current] = failures
+      if (failures >= 2) {
+        actionError.value =
+          `${error.reason} If sending keeps failing, download each pending month ` +
+          'and upload it to n8n by hand.'
+      }
+    }
   } finally {
     // After a rejected token the page is back at the prompt, nothing to reload.
     if (authenticated.value) {
@@ -254,6 +270,7 @@ async function submitAll(): Promise<void> {
           :state="sendStates[row.month]"
           :sent-at="sentAt[row.month]"
           :reporting-mode="reportingMode"
+          :download-fallback="downloadFallback"
           :downloading="monthsBeingDownloaded.has(row.month)"
           @download="download(row.month)"
         />
