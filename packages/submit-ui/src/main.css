@@ -164,32 +164,6 @@ section {
   text-align: center;
 }
 
-.empty {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 20px;
-  border: 1px dashed var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-}
-
-.empty p {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.empty-icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--good-bg);
-  color: var(--good-text);
-  font-weight: 700;
-}
-
 .actions {
   margin-bottom: 20px;
 }
