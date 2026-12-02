@@ -17,7 +17,6 @@ const RETRY_HINT = 'The month stays pending, press Submit to retry.'
  * 403, where n8n rejects the data itself and another way of sending it would not help.
  */
 export class DeliveryError extends Error {
-  /** What went wrong, without the advice to retry. */
   readonly reason: string
 
   constructor(reason: string) {
