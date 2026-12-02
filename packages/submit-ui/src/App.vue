@@ -26,8 +26,7 @@ const sending = ref(false)
 const sendStates = reactive<Record<string, SendState>>({})
 /** When n8n acknowledged a month in this visit, until the reload brings the server's time. */
 const sentAt = reactive<Record<string, string>>({})
-/** Months whose download is running. */
-const downloading = reactive(new Set<string>())
+const monthsBeingDownloaded = reactive(new Set<string>())
 
 const destinationUrl = computed(() => overview.value?.destinationUrl ?? null)
 const reportingMode = computed<ReportingMode>(() =>
@@ -111,7 +110,7 @@ async function logIn(): Promise<void> {
 }
 
 async function download(month: string): Promise<void> {
-  downloading.add(month)
+  monthsBeingDownloaded.add(month)
   actionError.value = ''
   try {
     await downloadMonth(month)
@@ -122,7 +121,7 @@ async function download(month: string): Promise<void> {
     }
     actionError.value = messageOf(error)
   } finally {
-    downloading.delete(month)
+    monthsBeingDownloaded.delete(month)
   }
 }
 
@@ -255,7 +254,7 @@ async function submitAll(): Promise<void> {
           :state="sendStates[row.month]"
           :sent-at="sentAt[row.month]"
           :reporting-mode="reportingMode"
-          :downloading="downloading.has(row.month)"
+          :downloading="monthsBeingDownloaded.has(row.month)"
           @download="download(row.month)"
         />
       </ol>
