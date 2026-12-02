@@ -16,7 +16,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ download: [] }>()
 
-/** Without a destination nothing is ever sent from here, so a month has no sending status to show. */
 const manual = computed(() => props.reportingMode === 'manual-download')
 
 /** Shown once the operator downloads the month: n8n asks for the ids along with the file. */
@@ -72,6 +71,7 @@ function lastDayText(instance: MissingInstance): string {
       <div class="content">
         <div class="title">
           <strong>{{ formatMonth(row.month) }}</strong>
+          <!-- In manual mode nothing is ever sent from submit-ui, so a month has no sending status to show. -->
           <span v-if="!manual" class="pill">
             <span v-if="status === 'sending'" class="spinner small" aria-hidden="true"></span>
             {{ statusText[status] }}
