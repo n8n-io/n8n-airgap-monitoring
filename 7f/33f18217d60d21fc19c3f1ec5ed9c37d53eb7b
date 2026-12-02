@@ -1,0 +1,24 @@
+packages/submit-ui/README.md
+  s_c22ff9cfa5eca3::t_ee9c1b220fefab 49-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7f33f18217d60d21fc19c3f1ec5ed9c37d53eb7b",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_c22ff9cfa5eca3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f051c08-87b2-4b64-b4a4-cbf8ddfd6dc2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
