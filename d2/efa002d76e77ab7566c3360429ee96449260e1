@@ -1,0 +1,26 @@
+docs/USER_GUIDE.md
+  s_ec07ae4a83c4ff::t_631949f1450e0e 49-51
+  s_ec07ae4a83c4ff::t_6611d1ec34ee20 233-238
+  s_ec07ae4a83c4ff::t_7eeac0950b60a0 245-251
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d2efa002d76e77ab7566c3360429ee96449260e1",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_ec07ae4a83c4ff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79a6504c-df6a-4bcd-a880-542eb54cd3e8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
