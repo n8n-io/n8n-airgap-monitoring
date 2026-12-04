@@ -1,0 +1,65 @@
+apps/api/src/plugins/report-auth.test.ts
+  s_30492bb56acb39::t_873b9089ee32ef 2,130-159,161-163,166-189,193-201,203-209,211-218,221-239,241-244
+  s_30492bb56acb39::t_9abc79a09428df 160,164-165,190-192,202,219-220,240
+  s_30492bb56acb39::t_0624cf92ab1b19 210
+docs/adr/2026-11-20-store-consumer-id-from-license-certificate.md
+  s_30492bb56acb39::t_5a095d938316d1 13-14,54
+apps/api/src/plugins/report-auth.ts
+  s_30492bb56acb39::t_7b1be0f263924c 26-28
+  s_30492bb56acb39::t_ceb13889a4633b 161-163
+  s_30492bb56acb39::t_e77107d95dbbd6 84,88-102
+  s_30492bb56acb39::t_5ee240c2027b37 63-65,68
+  s_30492bb56acb39::t_cdb33d49a297b1 5,10-14
+  s_30492bb56acb39::t_de2eaf540a076d 15
+  s_30492bb56acb39::t_bc93b5cad33601 103-104
+apps/api/src/routes/v1/instance-reports/create-instance-report.route.ts
+  s_30492bb56acb39::t_876fb54f699ea0 34-37
+docs/USER_GUIDE.md
+  s_30492bb56acb39::t_878ae9636f7ce9 161-163,224-225,276
+docs/adr/2026-12-04-accept-consumer-id-from-body-in-token-mode.md
+  s_30492bb56acb39::t_e1df7de4fc1db4 1-50
+apps/api/src/routes/v1/instance-reports/create-instance-report.route.test.ts
+  s_30492bb56acb39::t_8df4eec2bdd560 377,388,390,392-398
+  s_30492bb56acb39::t_509e561387a1ea 483-484
+docs/DIAGRAMS.md
+  s_30492bb56acb39::t_8dda91b2cdfa7d 15-18
+apps/api/src/routes/v1/submissions/submissions.route.test.ts
+  s_30492bb56acb39::t_03b3e1e1ea0113 170
+apps/api/src/instance-report/instance-report.entity.ts
+  s_30492bb56acb39::t_ebc2f765be00c0 22
+README.md
+  s_30492bb56acb39::t_878ae9636f7ce9 105-109
+  s_30492bb56acb39::t_c7e09265cd588d 193-196
+apps/api/src/instance-report/instance-report.service.ts
+  s_30492bb56acb39::t_03b3e1e1ea0113 106
+  s_30492bb56acb39::t_6f3f478c596894 107
+apps/api/src/db/migrations/1795132800000-AddConsumerIdToInstanceReports.ts
+  s_30492bb56acb39::t_429e80cb48ac57 6-7
+  s_30492bb56acb39::t_03b3e1e1ea0113 4-5
+docs/AUTHORIZATION.md
+  s_30492bb56acb39::t_c7e09265cd588d 160-162
+  s_30492bb56acb39::t_bd29d7c062488b 44-45,66-70,267-277
+apps/api/src/license/license-cert.ts
+  s_30492bb56acb39::t_c2bc548ad69acb 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d101c427da390252b8c5781b38ba5e44ad6f0c95",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_30492bb56acb39": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c11aeb30-a278-41a6-b10d-cd410f98a677",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
