@@ -30,9 +30,8 @@ There is no session, so every page load asks for the token again. A 401 on
 any call puts the page back at the token prompt.
 
 Reporting n8n instances never hold this token, so an instance that can write
-reports cannot read the fleet's data. How to download the report and share it
-is covered in the
-[user guide](USER_GUIDE.md#3-download-usage-reports-from-n8n-airgap-monitoring).
+reports cannot read the fleet's data. How to send the usage to n8n is covered
+in the [user guide](USER_GUIDE.md#3-send-your-monthly-usage-to-n8n).
 
 ## Submitting to n8n
 
