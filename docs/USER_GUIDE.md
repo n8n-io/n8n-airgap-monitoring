@@ -7,7 +7,7 @@ It takes three steps:
 
 1. Self-host n8n-airgap-monitoring
 2. Set env vars on your n8n instances so they report to it
-3. Download the usage report and share it with n8n
+3. Send your monthly usage to n8n
 
 At the end you will find a reference of all environment variables and a short
 guide on how to monitor that everything is healthy.
@@ -16,9 +16,9 @@ guide on how to monitor that everything is healthy.
 
 n8n-airgap-monitoring is a small service that runs in your cloud environment.
 All your self-hosted n8n instances send it one usage report
-per day. The service stores those reports in a single SQLite database and lets
-you download usage reports as JSON files, which you can then share with
-n8n.
+per day. The service stores those reports in a single SQLite database. Once a
+month, you send the collected usage to n8n with one button on the service's
+web page.
 
 It serves as a standardized method on how usage data of your airgapped n8n instances
 is shared with n8n, which supports us in providing a smooth experience for airgapped use cases.
@@ -77,12 +77,9 @@ report you share with n8n. The details are in
 guarantee the network restriction, see
 [Alternative: authenticate instances with a write token](#alternative-authenticate-instances-with-a-write-token).
 
-The read endpoint does not have this problem: the read token over HTTPS is a
-proper secret. But both endpoints are served by the same host and port, so
-exposing the service to download the report from outside exposes the write
-endpoint with it. Either download from inside the network, or have your proxy
-or firewall block `POST /api/v1/instance-reports` from the outside while
-allowing `GET /api/v1/report`.
+The submit page is served by the same host and port. To open it from outside
+the network, have your proxy or firewall block `POST /api/v1/instance-reports`
+from the outside.
 
 A single replica of this service is optimized to handle thousands of n8n
 instances reporting to it. The SQLite database only supports one writer, so do
@@ -143,9 +140,26 @@ Notes:
   carries the data of the missed days, up to 90 days. Nothing is lost for
   outages shorter than that.
 
-## 3. Download usage reports from n8n-airgap-monitoring
+## 3. Send your monthly usage to n8n
 
-The service exposes an endpoint to download the collected data as a JSON file at
+A month closes on the 2nd of the following month (UTC), once every instance
+has reported its last day. Send it to n8n as soon as it closes, ideally on
+the 2nd itself: open the n8n-airgap-monitoring service's root URL (`/`) in a
+browser, enter the read token and press **Submit**. This sends every pending
+month to n8n.
+
+No data leaves your network unless you send it to n8n yourself. Your browser
+reads the usage from n8n-airgap-monitoring and sends it on to n8n, so
+n8n-airgap-monitoring never opens a connection to a server outside your
+control. Use a browser that can reach both the service and
+`N8N_MONITORING_REPORT_DESTINATION_URL`. See
+[Airgap Monitoring at a glance](../README.md#airgap-monitoring-at-a-glance)
+for a diagram.
+
+### Download the report with the API
+
+To work with the raw data yourself, for example to check which instances are
+reporting, download it as a JSON file from
 
 ```
 GET <url-of-self-hosted-airgap-monitoring-service>/api/v1/report
