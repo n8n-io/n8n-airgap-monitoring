@@ -41,8 +41,8 @@ that comes from n8n and is set on the service, with the month it carries as
 the query parameter `month=YYYY-MM`. The request carries no secret. It names
 the license consumer ids in the month's report in the header
 `x-n8n-consumer-ids`, comma-separated. These are the distinct `consumerIds` of the report's instances, so the
-header is empty when no report in the month was authenticated with a license
-certificate, as in token mode. The page receives the URL and each month's ids
+header is empty when no report in the month carried a consumer id, for example
+when every instance reports in token mode without a license. The page receives the URL and each month's ids
 from `GET /api/v1/submissions`. The service sets a
 Content-Security-Policy on the page that allows requests to itself and to the
 destination's origin only.
@@ -63,9 +63,11 @@ In either mode the check runs as a Fastify `preValidation` hook on the route.
 The body has been parsed as JSON at that point, but the route schema has not
 seen it yet, so a bad credential is answered with `401` before a malformed
 report would be answered with `400`, and an unauthenticated caller learns
-nothing about the schema. In either mode `licenseCert` is deleted from the
-body before the route schema and the service that persists the report see it,
-so a certificate sent to a token-mode service is neither verified nor stored.
+nothing about the schema. In either mode `licenseCert` and `consumerId` are
+deleted from the body before the route schema and the service that persists
+the report see it, so a certificate sent to a token-mode service is neither
+verified nor stored. Token mode stores the body `consumerId` instead, as
+described [below](#secret-string-as-bearer-auth-header).
 
 ### License certificate in request body
 
@@ -155,8 +157,9 @@ Authorization here means only that the caller holds a license certificate n8n
 issued. It binds the request to no identity and no tenant:
 
 - The only field extracted from the certificate is `consumerId`. The
-  certificate is removed from the body before the handler runs, and a
-  `consumerId` sent in the body is not the value that is stored.
+  certificate is removed from the body before the handler runs. A
+  `consumerId` sent in the body is removed too and never overrides the
+  certificate's.
 - `instanceId`, `label` and every other report field are self-declared by the
   caller. They are not compared with anything in the certificate.
 - Any n8n licensee's certificate is accepted, not only certificates of the
@@ -261,7 +264,17 @@ and nothing about the presented value. There are no users, scopes or expiry.
 License certificates are not a credential in this mode.
 
 An n8n instance sends the token when `N8N_INSTANCE_REPORTING_AUTH_TOKEN` is set
-on it, and then leaves `licenseCert` out of the body.
+on it, and then leaves `licenseCert` out of the body. Instead, it sends its
+license's `consumerId` as a top-level body field, read from the loaded license
+at each send. An instance without a license leaves the field out.
+
+The service stores that `consumerId` with the report when it is a UUID
+(`8-4-4-4-12` hex, either case), verbatim. Anything else is stored as null, and
+the service logs the code `CONSUMER_ID_INVALID` and nothing about the value.
+The report is still accepted: n8n drops a report for good on `400`, and the id
+is only a label. The token is what makes the value trusted. Anyone who holds
+the write token can send any `consumerId`. The rationale is in
+[ADR 15](adr/2026-12-04-accept-consumer-id-from-body-in-token-mode.md).
 
 Unlike the certificate, the token is a secret shared between the operator and
 their own instances, so it proves "belongs to this operator" rather than

@@ -103,8 +103,8 @@ export interface InstanceReportEntry {
   /**
    * Distinct license consumer ids on reports this instance sent whose
    * `receivedAt` falls in the download window, most recently received first.
-   * Empty when those reports had no certificate. Several ids mean this
-   * instance authenticated with more than one license.
+   * Empty when none of those reports carried one. Several ids mean this
+   * instance reported more than one license.
    */
   consumerIds: string[];
   /**

@@ -12,7 +12,10 @@ certificate is stored. That is certificate mode.
 When the operator has set `N8N_MONITORING_WRITE_TOKEN` on the service, it runs
 in token mode instead: the instance sends that token as `Authorization: Bearer`
 (`N8N_INSTANCE_REPORTING_AUTH_TOKEN` on n8n), omits the certificate, and the
-certificate step below is replaced by a constant-time token comparison; see
+certificate step below is replaced by a constant-time token comparison. A
+licensed instance then sends its license's `consumerId` in the body, and that
+value is stored when it is a UUID, null otherwise. It is deleted from the body
+in both modes; see
 [AUTHORIZATION.md](AUTHORIZATION.md#create-instance-report-route).
 
 The diagram shows certificate mode and the happy path only. The endpoint

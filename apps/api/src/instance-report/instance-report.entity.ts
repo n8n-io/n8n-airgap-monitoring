@@ -19,7 +19,7 @@ export class InstanceReportEntity {
   @Column({ type: "text" })
   n8nVersion!: string;
 
-  /** UUID from the license certificate. Null for token-mode rows and rows stored before this column. */
+  /** License consumer UUID: from the certificate, or in token mode from the body. Null when none was sent or valid. */
   @Column({ type: "text", nullable: true })
   consumerId!: string | null;
 

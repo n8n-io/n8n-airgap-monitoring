@@ -2,10 +2,16 @@ import { timingSafeEqual, X509Certificate } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import fp from "fastify-plugin";
 import { N8N_LICENSE_ISSUER_CERT_PEM } from "../license/issuer-cert";
-import { consumerIdOf, LicenseCertError, verifyLicenseCert } from "../license/license-cert";
+import { CONSUMER_ID_PATTERN, consumerIdOf, LicenseCertError, verifyLicenseCert } from "../license/license-cert";
 
 /** Name of the body field carrying the certificate. Stripped before the body goes anywhere else. */
 export const LICENSE_CERT_FIELD = "licenseCert";
+
+/**
+ * Name of the body field carrying the consumer id in token mode. Stripped in
+ * both modes, so the id reaches storage only through `request.consumerId`.
+ */
+export const CONSUMER_ID_FIELD = "consumerId";
 
 type Verifier = (request: FastifyRequest) => string | null;
 
@@ -17,7 +23,9 @@ type Verifier = (request: FastifyRequest) => string | null;
  * - Token mode (variable set): the request must carry the token verbatim as
  *   `Authorization: Bearer <token>`. Certificates are not looked at, so only
  *   holders of the operator's secret can write, and the endpoint needs no
- *   network restriction beyond TLS.
+ *   network restriction beyond TLS. A UUID `consumerId` in the body is kept
+ *   and stored with the report. It is a label the client asserts, trusted
+ *   only because the token is. Any other value is stored as null.
  * - Certificate mode (variable unset): the request must carry the instance's
  *   n8n license certificate as `licenseCert` in the body. Possession of a
  *   certificate n8n issued is the check. The verified payload's `consumerId`
@@ -52,9 +60,12 @@ export default fp(
 
       // The service persists the whole report object, so a certificate must
       // not still be in it, in either mode. The route schema would strip it
-      // too, but a second write path must not depend on that.
+      // too, but a second write path must not depend on that. The consumer id
+      // goes the same way: the only path to storage is `request.consumerId`,
+      // so a body value cannot override the certificate's.
       if (isRecord(request.body)) {
         delete request.body[LICENSE_CERT_FIELD];
+        delete request.body[CONSUMER_ID_FIELD];
       }
     }
 
@@ -70,8 +81,25 @@ export default fp(
           throw fastify.httpErrors.unauthorized("Invalid write token");
         }
 
-        return null;
+        return bodyConsumerIdOf(request);
       };
+    }
+
+    /**
+     * The token is the credential, so the body's `consumerId` is only a
+     * grouping label. A bad one is stored as null rather than rejected: n8n
+     * drops a report for good on 400, and losing usage data over a label is
+     * worse than an unlabelled row. Stored verbatim, as in certificate mode.
+     */
+    function bodyConsumerIdOf(request: FastifyRequest): string | null {
+      if (!isRecord(request.body) || !(CONSUMER_ID_FIELD in request.body)) return null;
+
+      const value = request.body[CONSUMER_ID_FIELD];
+      if (typeof value === "string" && CONSUMER_ID_PATTERN.test(value)) return value;
+
+      // Like the certificate failures, only the code is logged, not the value.
+      request.log.warn({ code: "CONSUMER_ID_INVALID" }, "Ignored consumerId that is not a UUID");
+      return null;
     }
 
     function certificateVerifier(): Verifier {
@@ -130,8 +158,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 declare module "fastify" {
   export interface FastifyRequest {
     /**
-     * Set by `authenticateReport` from the verified license payload.
-     * Null in token mode until API-634 sends `consumerId` with write-token reports.
+     * Set by `authenticateReport`. In certificate mode, from the verified
+     * license payload. In token mode, from the body's `consumerId` when it is
+     * a UUID, otherwise null (API-634).
      */
     consumerId: string | null;
   }

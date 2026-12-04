@@ -374,7 +374,7 @@ describe("in token mode", () => {
     expect(res.statusCode).toBe(201);
   });
 
-  test("stores no consumerId for a token-authenticated report", async () => {
+  test("stores the body consumerId and lists it in the report's consumerIds", async () => {
     const app = await buildInTokenMode();
 
     const res = await app.inject({
@@ -385,10 +385,17 @@ describe("in token mode", () => {
     });
 
     expect(res.statusCode).toBe(201);
-    const [row] = (await app.dataSource.query("SELECT consumerId FROM instance_reports")) as {
+    const [row] = (await app.dataSource.query("SELECT consumerId, data FROM instance_reports")) as {
       consumerId: string | null;
+      data: string;
     }[];
-    expect(row.consumerId).toBeNull();
+    expect(row.consumerId).toBe(DEFAULT_MOCK_CONSUMER_ID);
+    expect(row.data).not.toContain(DEFAULT_MOCK_CONSUMER_ID);
+
+    const report = await app.inject({ method: "GET", url: "/api/v1/report", headers: bearer("test-read-token") });
+    expect(report.statusCode).toBe(200);
+    const [instance] = report.json().data.instances as { instanceId: string; consumerIds: string[] }[];
+    expect(instance).toMatchObject({ instanceId: "instance-1", consumerIds: [DEFAULT_MOCK_CONSUMER_ID] });
   });
 
   test("rejects a wrong write token without leaking the right one", async () => {
@@ -473,6 +480,8 @@ describe("in token mode", () => {
         value: -Number.MAX_VALUE,
         date: "2026-03-25",
       })),
+      // The two never travel together, but a body with both still fits.
+      consumerId: DEFAULT_MOCK_CONSUMER_ID,
       licenseCert: "x".repeat(LICENSE_CERT_BUDGET_BYTES),
     };
 

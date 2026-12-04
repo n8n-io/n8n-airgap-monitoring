@@ -102,8 +102,11 @@ That is certificate mode, the default. If `N8N_MONITORING_WRITE_TOKEN` is set
 on the service, it runs in token mode instead: every instance must send that
 token as `Authorization: Bearer <token>` (set
 `N8N_INSTANCE_REPORTING_AUTH_TOKEN` on the instance), `licenseCert` is left
-out, and a certificate is not accepted as a credential. Both modes are
-described in
+out, and a certificate is not accepted as a credential. A licensed instance
+sends its license's `consumerId` in the body instead, which the service stores
+when it is a UUID; see
+[adr/2026-12-04-accept-consumer-id-from-body-in-token-mode.md](docs/adr/2026-12-04-accept-consumer-id-from-body-in-token-mode.md).
+Both modes are described in
 [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md#create-instance-report-route).
 
 `label` is optional, human-readable, and purely cosmetic: `instanceId` remains
@@ -187,8 +190,10 @@ report.
 
 `consumerIds` on each instance lists the distinct license consumer ids stored
 on the reports that instance sent in the selected UTC-day window, most recently
-received first. It is `[]` when those reports came without a certificate, which
-is the case for write-token authentication. The id is taken from the UTC day
+received first. In certificate mode the id comes from the certificate, in
+token mode from the `consumerId` the instance sends. It is `[]` when none of
+those reports carried one, for example from an unlicensed instance in token
+mode. The id is taken from the UTC day
 the report was received, not from a metric's `date`. Several ids mean the
 instance authenticated with more than one license.
 

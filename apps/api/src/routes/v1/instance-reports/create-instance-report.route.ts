@@ -31,7 +31,10 @@ const metricSchema = {
 // The request may also carry `licenseCert`, which is not listed here on
 // purpose: the reportAuth preValidation hook verifies it and removes it from
 // the body before this schema runs, so it is a credential and never part of
-// the envelope that gets stored.
+// the envelope that gets stored. `consumerId` is left out for the same reason:
+// reportAuth reads it in token mode, removes it in both modes, and passes it
+// on as `request.consumerId`. It is never in the body together with
+// `licenseCert`, so the certificate budget below covers it.
 export const instanceReportSchema = {
   type: "object",
   required: ["instanceId", "batchId", "n8nVersion", "dataPoints"],

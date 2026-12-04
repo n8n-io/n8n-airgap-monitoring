@@ -158,9 +158,9 @@ The file contains one entry per instance, with when it was first and last
 seen and every value it ever reported for each metric. Each instance has
 `consumerIds`, the ids on the reports that instance sent, most recently
 received first, so a customer with several licenses can be matched instance by
-instance. The list is `[]` when no
-report in the window came with a certificate, for example when instances
-authenticate with a write token:
+instance. Instances send the id with a license certificate and with a write
+token alike. The list is `[]` when no report in the window carried one, for
+example from an instance without a license:
 
 ```json
 {
@@ -221,7 +221,8 @@ instance yourself.
    the read token. License certificates are then no longer accepted.
 2. Set `N8N_INSTANCE_REPORTING_AUTH_TOKEN` to the same value on every n8n
    instance. n8n sends it as a bearer token instead of the certificate. This
-   works from n8n version `2.39.6`.
+   works from n8n version `2.39.6`. A licensed instance also sends its
+   license's consumer id, so the usage report still names your licenses.
 
 The service then needs no network restriction beyond TLS. When you rotate the
 write token, every instance needs the new value too.
@@ -272,7 +273,7 @@ for these status codes:
 
 | Status | Meaning |
 | --- | --- |
-| `201` | Report stored. |
+| `201` | Report stored. A `CONSUMER_ID_INVALID` warning in the log means a write-token instance sent a consumer id that is not a UUID. The report is stored without it. Report it to n8n. |
 | `401` | Missing or invalid credential. Check `N8N_LICENSE_CERT` on the instance: it must be a certificate issued by n8n. The service log carries a reason code (`PARSE_FAILED`, `INVALID_ISSUER`, `DECRYPTION_FAILED`, `SIGNATURE_INVALID`) and nothing else about the certificate. If you use a write token, every instance must set `N8N_INSTANCE_REPORTING_AUTH_TOKEN` to the same value; `Missing write token` means the instance sent none, `BAD_TOKEN` in the log means it differs. |
 | `400` | Malformed report, or a field is over its limit, for example more than 1000 data points. The message names the field. Should not happen with a supported n8n version. Report it to n8n. |
 | `413` | The request body is larger than 256 KiB. Should not happen with a supported n8n version. If the service log does not show the request at all, a proxy in front of the service rejected it: its body size limit must be at least 256 KiB. The limits are explained in [ADR 11](adr/2026-09-24-bound-instance-report-size.md). |

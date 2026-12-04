@@ -10,6 +10,8 @@ Source: [API-451](https://linear.app/n8n/issue/API-451/store-consumerid-from-lic
 
 Supersedes: in part [ADR 10](2026-09-21-authenticate-with-license-certificate.md)
 
+Superseded by: in part [ADR 15](2026-12-04-accept-consumer-id-from-body-in-token-mode.md)
+
 ## Context
 
 A downloaded airgap-monitoring report could not be matched to a customer. The license server now issues airgapped certificates with a unique `consumerId`, and that id is already inside the certificate this service verifies. ADR 10 stored nothing from the certificate because ephemeral licenses then shared an all-zero `consumerId`. That is no longer true of the licenses n8n issues for airgapped customers.
@@ -49,4 +51,4 @@ RFC: [Shared unique license identifier](https://app.notion.com/p/n8n/RFC-Shared-
 
 Documentation: [AUTHORIZATION.md](../AUTHORIZATION.md), [USER_GUIDE.md](../USER_GUIDE.md)
 
-Related ADRs: [ADR 10](2026-09-21-authenticate-with-license-certificate.md)
+Related ADRs: [ADR 10](2026-09-21-authenticate-with-license-certificate.md), [ADR 15](2026-12-04-accept-consumer-id-from-body-in-token-mode.md)

@@ -167,7 +167,7 @@ test("lists a pending month's consumer ids, the same ones its report carries", a
     // Swapped its license during the month.
     { instanceId: "instance-1", batchId: "batch-1", date: "2026-09-10", day: "2026-09-11", consumerId: ID_B },
     { instanceId: "instance-1", batchId: "batch-2", date: "2026-09-11", day: "2026-09-12", consumerId: ID_A },
-    // A report stored without a consumer id, as token mode and rows from before the column do:
+    // A report stored without a consumer id, as unlicensed token-mode instances and rows from before the column are:
     // it must not add an entry to the list, such as null or an empty string.
     { instanceId: "instance-1", batchId: "batch-3", date: "2026-09-12", day: "2026-09-13", consumerId: null },
     // Shares a license with instance-1.
