@@ -1,0 +1,27 @@
+docs/AUTHORIZATION.md
+  s_45222184080597::t_dde76b3e35ce30 33-34
+docs/USER_GUIDE.md
+  s_45222184080597::t_844fb2455bb134 80-82
+  s_45222184080597::t_38d0c8f1d90f66 10,19-21,143,145-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0f410c28709d90e64d62a9653613c3b1757db0f7",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_45222184080597": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "134f5360-6f43-41eb-8ee5-01fd0ffbaa61",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
