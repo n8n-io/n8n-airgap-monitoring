@@ -46,6 +46,9 @@ In order to run, the service needs:
   yourself. It is a plain string that unlocks the fleet report, sent verbatim
   in the `Authorization: Bearer <token>` header of a request. The submit page
   at the service's root URL asks for it each time you open it.
+- **The destination URL** in `N8N_MONITORING_REPORT_DESTINATION_URL`, which
+  you get from n8n. The submit page sends the monthly usage there. No data is
+  ever sent to n8n automatically.
 - **A persistent volume mounted at `/data`**, on SSD-backed storage. It holds
   the SQLite database, the only copy of your usage history, so include it in
   your backups.
@@ -227,25 +230,25 @@ write token, every instance needs the new value too.
 
 ### On the n8n-airgap-monitoring instance
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `N8N_MONITORING_READ_TOKEN` | yes | none | Bearer token required to download the report. The service refuses to start without it. |
-| `N8N_DB_PATH` | no | `/data/database.sqlite` in the image | Location of the SQLite file. Must be on persistent storage. |
-| `N8N_MONITORING_WRITE_TOKEN` | no | none | Only for the [write token alternative](#alternative-authenticate-instances-with-a-write-token). Instances must then present it as a bearer token, and license certificates are not accepted. |
-| `N8N_MONITORING_REPORT_DESTINATION_URL` | no | none | The URL n8n gave you for submitting monthly usage. Without it the submit page cannot submit. |
+| Variable | Required | Description |
+| --- | --- | --- |
+| `N8N_MONITORING_READ_TOKEN` | yes | Bearer token required to download the usage report from `GET /api/v1/report` and to login on the form for submitting usage. The service refuses to start without it. |
+| `N8N_MONITORING_REPORT_DESTINATION_URL` | yes, for sending data to n8n | The n8n URL the submit page sends monthly usage to. You get this URL from n8n. No data is ever sent to n8n automatically. |
+| `N8N_MONITORING_WRITE_TOKEN` | no | Only for the [write token alternative](#alternative-authenticate-instances-with-a-write-token). Set: instances must present it as a bearer token and license certificates are not accepted. Unset: instances authenticate with their license certificate. |
+| `N8N_DB_PATH` | no | SQLite file holding the usage events. Defaults to `/data/database.sqlite` in the image. Point this at a mounted volume so reports survive container restarts. |
 
 
 Tokens and the destination are read at start-up. After changing one, restart the service.
 
 ### On each n8n instance
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `N8N_ENABLED_MODULES` | yes | none | Must include `instance-reporting`. |
-| `N8N_INSTANCE_REPORTING_BASE_URL` | yes | empty | Origin of the n8n-airgap-monitoring instance, without a path. |
-| `N8N_LICENSE_CERT` | yes | empty | The instance's n8n license certificate. It is sent with every report as the credential. Already set on a licensed airgapped instance. |
-| `N8N_INSTANCE_REPORTING_LABEL` | no | empty | Human-readable name shown in the report. |
-| `N8N_INSTANCE_REPORTING_AUTH_TOKEN` | no | empty | Only for the [write token alternative](#alternative-authenticate-instances-with-a-write-token). The service's write token, sent as a bearer header; the certificate is then not sent. |
+| Variable | Required | Description |
+| --- | --- | --- |
+| `N8N_ENABLED_MODULES` | yes | Must include `instance-reporting`. |
+| `N8N_INSTANCE_REPORTING_BASE_URL` | yes | Origin of the n8n-airgap-monitoring instance, without a path. |
+| `N8N_LICENSE_CERT` | yes | The instance's n8n license certificate. It is sent with every report as the credential. Already set on a licensed airgapped instance. |
+| `N8N_INSTANCE_REPORTING_LABEL` | no | Human-readable name shown in the report. |
+| `N8N_INSTANCE_REPORTING_AUTH_TOKEN` | no | Only for the [write token alternative](#alternative-authenticate-instances-with-a-write-token). The service's write token, sent as a bearer header; the certificate is then not sent. |
 
 ## Monitoring the health of n8n-airgap-monitoring
 
