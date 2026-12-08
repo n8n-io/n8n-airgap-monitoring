@@ -100,7 +100,7 @@ at the end covers what else to watch.
 
 ## 2. Configure your self-hosted n8n instances to report to n8n-airgap-monitoring
 
-In order to enable the `instance-reporting` module, your n8n instance needs to be on version `2.40.6` or higher.
+In order to enable the `instance-reporting` module, your n8n instance needs to be on version `2.49.0` or higher (on n8n v3: `3.3.0` or higher).
 
 The airgapped instance reporting is an opt-in n8n module. On **every** n8n instance that should report, set:
 
@@ -234,8 +234,7 @@ instance yourself.
 1. Set `N8N_MONITORING_WRITE_TOKEN` on the service. Use a different value from
    the read token. License certificates are then no longer accepted.
 2. Set `N8N_INSTANCE_REPORTING_AUTH_TOKEN` to the same value on every n8n
-   instance. n8n sends it as a bearer token instead of the certificate. This
-   works from n8n version `2.39.6`.
+   instance. n8n sends it as a bearer token instead of the certificate.
 
 The service then needs no network restriction beyond TLS. When you rotate the
 write token, every instance needs the new value too.
