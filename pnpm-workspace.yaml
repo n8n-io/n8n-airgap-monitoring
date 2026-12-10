@@ -2,9 +2,8 @@ packages:
   - "apps/*"
   - "packages/*"
 
-# sqlite3's install script downloads its prebuilt binary for the current
-# platform (falling back to a source build only when no prebuild exists), so
-# it must be allowed to run or the module loads nothing.
+# sqlite3's install script downloads its prebuilt N-API binary for the current
+# platform, so it must be allowed to run or the module loads nothing.
 # esbuild's postinstall is required to put its platform binary in place.
 allowBuilds:
   esbuild: true
@@ -22,13 +21,19 @@ catalogs:
 # or broken release has time to be pulled before it can enter the lockfile.
 minimumReleaseAge: 4320
 
-# sqlite3 5.x and its node-gyp 8 pin tar 6, which has unpatched CVEs. Both only
-# call tar.extract, which tar 7 keeps, and only when building from source.
+# sqlite3 5.x and its optional node-gyp 8 pin tar 6, which has unpatched CVEs
+# (and tar 7 has unpatched advisories including the UnpackSync hang). Normal
+# installs use prebuild-install (tar-fs, not tar) with N-API prebuilds for
+# Linux glibc/musl, macOS, and Windows, so tar is never invoked at runtime or
+# during prebuilt installs. This intentionally breaks node-gyp 8's header
+# download during a source-build fallback (it streams into tar.extract, so a
+# source build requires --nodedir, --tarball, or cached headers); scoping tar 8
+# away from node-gyp 8 would leave vulnerable tar < 8 in pnpm-lock.yaml.
 # @n8n/typeorm pins uuid 9, which has unpatched CVEs. It only calls v4(), which
 # uuid 11 keeps, still with a CommonJS build.
 # TypeORM's glob 10 pins minimatch 9. This app passes entity and migration
 # classes directly, so it does not use glob's incompatible pattern discovery.
 overrides:
   minimatch@9: 11.0.1
-  tar: ^7.5.21
+  tar: ^8.0.0
   uuid: ^11.1.1
