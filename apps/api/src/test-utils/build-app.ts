@@ -28,7 +28,7 @@ async function build(options: { logger?: FastifyServerOptions["logger"]; submitR
 
   // The real app on a bare Fastify instance, wrapped in fastify-plugin only so its decorators are reachable from tests.
   const fastify = Fastify({ logger: options.logger });
-  await fastify.register(fp(app), options.submitRoot ? { submitRoot: options.submitRoot } : {});
+  await fastify.register(fp(app), options.submitRoot !== undefined ? { submitRoot: options.submitRoot } : {});
   await fastify.ready();
 
   onTestFinished(async () => {
