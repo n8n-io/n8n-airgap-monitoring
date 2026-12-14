@@ -21,15 +21,8 @@ catalogs:
 # or broken release has time to be pulled before it can enter the lockfile.
 minimumReleaseAge: 4320
 
-# sqlite3 5.x pins tar 6, which has unpatched CVEs, and tar 7 has unpatched
-# advisories too, including the UnpackSync hang. sqlite3 never calls tar. Only
-# node-gyp does, and only when no N-API prebuild exists for the platform. A
-# normal install uses prebuild-install, which extracts with tar-fs.
-# node-gyp 8 cannot use tar 8: it streams headers into tar.extract, which is
-# promise-based in tar 8. node-gyp 13 is built for tar 8 and still compiles
-# sqlite3 5.1.7, so both overrides move together. sqlite3 stays on 5.1.7 per
-# ADR 8, so its node-gyp 8.x optional dependency range is overridden on purpose.
-# Drop both overrides when n8n moves off sqlite3 5.1.7.
+# sqlite3 5.x and its node-gyp 8 pin tar 6, which has unpatched CVEs. Both only
+# call tar.extract, which tar 8 keeps as promise-based, and only when building from source.
 # @n8n/typeorm pins uuid 9, which has unpatched CVEs. It only calls v4(), which
 # uuid 11 keeps, still with a CommonJS build.
 # TypeORM's glob 10 pins minimatch 9. This app passes entity and migration
