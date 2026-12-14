@@ -28,8 +28,8 @@ minimumReleaseAge: 4320
 # node-gyp 8 cannot use tar 8: it streams headers into tar.extract, which is
 # promise-based in tar 8. node-gyp 13 is built for tar 8 and still compiles
 # sqlite3 5.1.7, so both overrides move together. sqlite3 stays on 5.1.7 per
-# ADR 8, so its node-gyp 8.x peer range is overridden on purpose. Drop both
-# overrides when n8n moves off sqlite3 5.1.7.
+# ADR 8, so its node-gyp 8.x optional dependency range is overridden on purpose.
+# Drop both overrides when n8n moves off sqlite3 5.1.7.
 # @n8n/typeorm pins uuid 9, which has unpatched CVEs. It only calls v4(), which
 # uuid 11 keeps, still with a CommonJS build.
 # TypeORM's glob 10 pins minimatch 9. This app passes entity and migration
