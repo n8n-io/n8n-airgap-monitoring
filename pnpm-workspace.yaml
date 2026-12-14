@@ -21,8 +21,8 @@ catalogs:
 # or broken release has time to be pulled before it can enter the lockfile.
 minimumReleaseAge: 4320
 
-# sqlite3 5.x and its node-gyp 8 pin tar 6, which has unpatched CVEs. Both only
-# call tar.extract, which tar 8 keeps as promise-based, and only when building from source.
+# sqlite3 5.x and its node-gyp 8 pin tar 6, which has unpatched CVEs. node-gyp 13
+# requires tar 8. sqlite3 only calls sync tar.extract, when building from source.
 # @n8n/typeorm pins uuid 9, which has unpatched CVEs. It only calls v4(), which
 # uuid 11 keeps, still with a CommonJS build.
 # TypeORM's glob 10 pins minimatch 9. This app passes entity and migration
