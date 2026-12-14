@@ -21,19 +21,21 @@ catalogs:
 # or broken release has time to be pulled before it can enter the lockfile.
 minimumReleaseAge: 4320
 
-# sqlite3 5.x and its optional node-gyp 8 pin tar 6, which has unpatched CVEs
-# (and tar 7 has unpatched advisories including the UnpackSync hang). Normal
-# installs use prebuild-install (tar-fs, not tar) with N-API prebuilds for
-# Linux glibc/musl, macOS, and Windows, so tar is never invoked at runtime or
-# during prebuilt installs. This intentionally breaks node-gyp 8's header
-# download during a source-build fallback (it streams into tar.extract, so a
-# source build requires --nodedir, --tarball, or cached headers); scoping tar 8
-# away from node-gyp 8 would leave vulnerable tar < 8 in pnpm-lock.yaml.
+# sqlite3 5.x pins tar 6, which has unpatched CVEs, and tar 7 has unpatched
+# advisories too, including the UnpackSync hang. sqlite3 never calls tar. Only
+# node-gyp does, and only when no N-API prebuild exists for the platform. A
+# normal install uses prebuild-install, which extracts with tar-fs.
+# node-gyp 8 cannot use tar 8: it streams headers into tar.extract, which is
+# promise-based in tar 8. node-gyp 13 is built for tar 8 and still compiles
+# sqlite3 5.1.7, so both overrides move together. sqlite3 stays on 5.1.7 per
+# ADR 8, so its node-gyp 8.x peer range is overridden on purpose. Drop both
+# overrides when n8n moves off sqlite3 5.1.7.
 # @n8n/typeorm pins uuid 9, which has unpatched CVEs. It only calls v4(), which
 # uuid 11 keeps, still with a CommonJS build.
 # TypeORM's glob 10 pins minimatch 9. This app passes entity and migration
 # classes directly, so it does not use glob's incompatible pattern discovery.
 overrides:
   minimatch@9: 11.0.1
+  node-gyp@8: ^13.2.0
   tar: ^8.0.0
   uuid: ^11.1.1
