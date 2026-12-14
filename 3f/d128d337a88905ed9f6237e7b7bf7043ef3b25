@@ -1,0 +1,21 @@
+pnpm-workspace.yaml
+  s_7ab51b0036a133::t_5eba45afe3d4e9 24-32,39
+pnpm-lock.yaml
+  s_7ab51b0036a133::t_0b927e76c56c12 116,150,168,1704-1706,2169-2171,2763-2765,2776-2778,2965-2968,4223,4239,4900,5366-5368,5921,5924,5926-5927,5930-5932,5941,5943,6164,6167,6370,6377
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3fd128d337a88905ed9f6237e7b7bf7043ef3b25",
+  "prompts": {},
+  "sessions": {
+    "s_7ab51b0036a133": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a202b1f1-6ec1-4d91-9bde-313fe1c95d62",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Sam Wooler <swooler592@gmail.com>"
+    }
+  }
+}
