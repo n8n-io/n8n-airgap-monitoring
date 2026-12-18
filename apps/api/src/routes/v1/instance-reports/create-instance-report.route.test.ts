@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { LABEL_MAX_LENGTH } from "../../../instance-report/label";
 import { build } from "../../../test-utils/build-app";
+import { resetHookCalls, writeHookFile } from "../../../test-utils/hook-file";
 import {
   DEFAULT_MOCK_CONSUMER_ID,
   generateMockLicense,
@@ -492,4 +493,102 @@ test("ignores unknown top level fields so newer instances stay compatible", asyn
   });
 
   expect(res.statusCode).toBe(201);
+});
+
+describe("with external hooks", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  /** Builds the app with hook files, each registering the given `instanceReport.recorded` functions. */
+  async function buildWithHooks(...recorded: string[]) {
+    resetHookCalls();
+    const files = recorded.map((fn) => writeHookFile(`module.exports = { instanceReport: { recorded: [${fn}] } };`));
+    vi.stubEnv("N8N_MONITORING_EXTERNAL_HOOK_FILES", files.join(":"));
+    vi.stubEnv("N8N_MONITORING_EXTERNAL_HOOK_TIMEOUT_MS", "50");
+    return await build();
+  }
+
+  const recordCall = "async (report) => { globalThis.hookCalls.push(report); }";
+
+  test("passes the stored report to the hook, without the license certificate", async () => {
+    const app = await buildWithHooks(recordCall);
+
+    const res = await app.inject({
+      method: "POST",
+      url: URL,
+      payload: authorized({ ...validReport, label: "Acme Prod" }),
+    });
+    expect(res.statusCode).toBe(201);
+    const { id } = res.json() as { id: number };
+
+    await vi.waitFor(() => expect(globalThis.hookCalls).toHaveLength(1));
+    const [row] = (await app.dataSource.query("SELECT receivedAt FROM instance_reports WHERE id = ?", [id])) as {
+      receivedAt: string;
+    }[];
+    expect(globalThis.hookCalls[0]).toEqual({
+      id,
+      instanceId: "instance-1",
+      batchId: "batch-1",
+      label: "acme-prod",
+      n8nVersion: "1.99.0",
+      consumerId: DEFAULT_MOCK_CONSUMER_ID,
+      receivedAt: row.receivedAt,
+      dataPoints: validReport.dataPoints,
+    });
+    expect(JSON.stringify(globalThis.hookCalls[0])).not.toContain(licenseCert);
+  });
+
+  test("still answers 201 with the id while a hook never resolves", async () => {
+    const app = await buildWithHooks("() => new Promise(() => { globalThis.hookCalls.push('started'); })");
+
+    const res = await app.inject({ method: "POST", url: URL, payload: authorized() });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.json()).toEqual({ id: 1 });
+  });
+
+  test("still answers 201 with the id when a hook throws", async () => {
+    const app = await buildWithHooks("async () => { globalThis.hookCalls.push('ran'); throw new Error('boom'); }");
+
+    const res = await app.inject({ method: "POST", url: URL, payload: authorized() });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.json()).toEqual({ id: 1 });
+    await vi.waitFor(() => expect(globalThis.hookCalls).toEqual(["ran"]));
+  });
+
+  test("runs hooks from several files in order", async () => {
+    const app = await buildWithHooks(
+      "async () => { globalThis.hookCalls.push('first'); }",
+      "async () => { globalThis.hookCalls.push('second'); }",
+    );
+
+    await app.inject({ method: "POST", url: URL, payload: authorized() });
+
+    await vi.waitFor(() => expect(globalThis.hookCalls).toEqual(["first", "second"]));
+  });
+
+  test("does not fire for a repeated batchId", async () => {
+    const app = await buildWithHooks(recordCall);
+
+    expect((await app.inject({ method: "POST", url: URL, payload: authorized() })).statusCode).toBe(201);
+    expect((await app.inject({ method: "POST", url: URL, payload: authorized() })).statusCode).toBe(409);
+
+    // Long enough for a hook of the second request to have run.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(globalThis.hookCalls).toHaveLength(1);
+  });
+
+  test.each([
+    ["an unauthenticated report", () => ({ ...validReport })],
+    ["a malformed report", () => authorized({ ...validReport, dataPoints: [] })],
+  ])("does not fire for %s", async (_name, payload) => {
+    const app = await buildWithHooks(recordCall);
+
+    expect((await app.inject({ method: "POST", url: URL, payload: payload() })).statusCode).toBeGreaterThanOrEqual(400);
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(globalThis.hookCalls).toEqual([]);
+  });
 });

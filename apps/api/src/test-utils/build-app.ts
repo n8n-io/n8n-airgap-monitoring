@@ -18,6 +18,9 @@ delete process.env.N8N_MONITORING_WRITE_TOKEN;
 process.env.TEST_LICENSE_ISSUER_CERT = TEST_ISSUER_CERT_PEM;
 // No report destination by default; tests that need one stub the variable before build().
 delete process.env.N8N_MONITORING_REPORT_DESTINATION_URL;
+// No external hooks by default; tests that need them stub the variable before build().
+delete process.env.N8N_MONITORING_EXTERNAL_HOOK_FILES;
+delete process.env.N8N_MONITORING_EXTERNAL_HOOK_TIMEOUT_MS;
 
 // Automatically build and tear down our instance
 async function build(options: { logger?: FastifyServerOptions["logger"] } = {}) {

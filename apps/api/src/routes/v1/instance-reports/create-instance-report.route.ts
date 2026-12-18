@@ -94,7 +94,11 @@ const createInstanceReport: FastifyPluginAsync = async (fastify): Promise<void> 
       try {
         reply.code(201);
 
-        return await fastify.instanceReportService.recordReport(request.body, request.consumerId);
+        const recorded = await fastify.instanceReportService.recordReport(request.body, request.consumerId);
+        // Committed. Hooks run in the background and never change this response.
+        fastify.externalHooks.instanceReportRecorded(recorded);
+
+        return { id: recorded.id };
       } catch (error) {
         // An envelope is immutable, so a repeat is rejected.
         // The client sent something it was built never to send.

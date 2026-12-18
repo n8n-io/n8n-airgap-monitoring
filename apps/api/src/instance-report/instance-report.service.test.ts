@@ -57,8 +57,49 @@ test("returns the id assigned by the repository", async () => {
   const { repository } = fakeRepository();
   const service = new InstanceReportService(repository);
 
-  expect(await service.recordReport(report, null)).toEqual({ id: 1 });
-  expect(await service.recordReport(report, null)).toEqual({ id: 2 });
+  expect((await service.recordReport(report, null)).id).toBe(1);
+  expect((await service.recordReport(report, null)).id).toBe(2);
+});
+
+test("returns the envelope exactly as it was handed to the repository", async () => {
+  const { inserted, repository } = fakeRepository();
+  const consumerId = "867a53a5-f61d-46ea-8087-ca249b06528e";
+
+  const recorded = await new InstanceReportService(repository).recordReport(
+    { ...report, label: "Acme Prod!" },
+    consumerId,
+  );
+
+  expect(recorded).toEqual({ id: 1, ...inserted[0] });
+  expect(recorded).toEqual({
+    id: 1,
+    instanceId: "instance-1",
+    batchId: "batch-1",
+    label: "acme-prod",
+    n8nVersion: "1.99.0",
+    consumerId,
+    receivedAt: inserted[0].receivedAt,
+    dataPoints: report.dataPoints,
+  });
+});
+
+test.each([
+  ["absent", undefined],
+  ["empty after sanitizing", "!!!"],
+])("returns a null label when it is %s", async (_name, label) => {
+  const { repository } = fakeRepository();
+
+  expect((await new InstanceReportService(repository).recordReport({ ...report, label }, null)).label).toBeNull();
+});
+
+test("does not carry fields beyond the envelope", async () => {
+  const { inserted, repository } = fakeRepository();
+  const withExtra = { ...report, licenseCert: "secret" } as CreateInstanceReport;
+
+  const recorded = await new InstanceReportService(repository).recordReport(withExtra, null);
+
+  expect(Object.keys(recorded)).not.toContain("licenseCert");
+  expect(Object.keys(inserted[0])).not.toContain("licenseCert");
 });
 
 test("passes the consumerId through to the repository", async () => {

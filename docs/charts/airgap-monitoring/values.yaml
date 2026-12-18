@@ -73,6 +73,35 @@ extraEnv: []
 # - name: TZ
 #   value: UTC
 
+# ----- External hooks -----
+# Your own JavaScript, run inside the service for every report it stores, for
+# example to forward it to another service you host. See "Forwarding reports
+# with external hooks" in docs/USER_GUIDE.md. Hooks run with the service's
+# permissions and environment, including its tokens: only trusted code belongs
+# here.
+externalHooks:
+  # Hook files by file name. Mounted read-only under /hooks; the hooks run in
+  # file name order. Empty: no hooks.
+  files: {}
+  #  forward.js: |
+  #    module.exports = {
+  #      instanceReport: {
+  #        recorded: [
+  #          async function (report) {
+  #            await fetch("https://usage.example.internal/reports", {
+  #              signal: this.signal,
+  #              method: "POST",
+  #              headers: { "content-type": "application/json" },
+  #              body: JSON.stringify(report),
+  #            });
+  #          },
+  #        ],
+  #      },
+  #    };
+  # How long one hook call may run, in milliseconds, before its signal is
+  # aborted and the next hook starts.
+  timeoutMs: 30000
+
 # ----- Resources -----
 # Idle nearly all day (~0.12 requests/second averaged over 10,000 instances).
 # The one CPU-bound moment is streaming the fleet report, which is why the CPU

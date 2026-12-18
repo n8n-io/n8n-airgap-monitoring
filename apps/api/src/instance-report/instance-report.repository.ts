@@ -6,7 +6,7 @@ import type { Metric } from "./instance-report.service";
 export interface InstanceReport {
   instanceId: string;
   batchId: string;
-  label?: string;
+  label?: string | null;
   n8nVersion: string;
   dataPoints: Metric[];
   receivedAt: string;

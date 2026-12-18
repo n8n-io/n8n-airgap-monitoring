@@ -57,6 +57,28 @@ export interface CreateInstanceReport {
 }
 
 /**
+ * An envelope exactly as it was stored, handed to `instanceReport.recorded`
+ * external hooks. A public contract with customer code: fields are only ever
+ * added, never renamed or removed. Never carries the license certificate.
+ */
+export interface RecordedInstanceReport {
+  /** Row id, the same as in the `201` response. */
+  id: number;
+  instanceId: string;
+  /** Unique per instance, so usable as an idempotency key downstream. */
+  batchId: string;
+  /** Sanitized display label, or null when the instance sent none (or nothing survived sanitizing). */
+  label: string | null;
+  n8nVersion: string;
+  /** From the license certificate; null in write-token mode. */
+  consumerId: string | null;
+  /** ISO timestamp of when this service received the report. */
+  receivedAt: string;
+  /** As sent by the instance. */
+  dataPoints: Metric[];
+}
+
+/**
  * A reported value as it appears in the report: like {@link Metric} but carrying the
  * envelope's provenance and dropping `name` (that is the key it is filed under).
  */
@@ -138,17 +160,22 @@ export interface ReportFilter {
 export class InstanceReportService {
   constructor(private readonly repository: InstanceReportRepository) {}
 
-  async recordReport(report: CreateInstanceReport, consumerId: string | null): Promise<{ id: number }> {
-    const label = report.label ? sanitizeLabel(report.label) : undefined;
-
-    const id = await this.repository.insert({
-      ...report,
-      label,
+  /** Stores the envelope and returns it as stored. Throws {@link DuplicateBatchError} for a repeated batchId. */
+  async recordReport(report: CreateInstanceReport, consumerId: string | null): Promise<RecordedInstanceReport> {
+    // Built field by field, so nothing the client sent beyond the envelope reaches the row or the hooks.
+    const recorded: Omit<RecordedInstanceReport, "id"> = {
+      instanceId: report.instanceId,
+      batchId: report.batchId,
+      label: (report.label && sanitizeLabel(report.label)) || null,
+      n8nVersion: report.n8nVersion,
       consumerId,
       receivedAt: new Date().toISOString(),
-    });
+      dataPoints: report.dataPoints,
+    };
 
-    return { id };
+    const id = await this.repository.insert(recorded);
+
+    return { id, ...recorded };
   }
 
   /**
