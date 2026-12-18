@@ -20,7 +20,7 @@ process.env.TEST_LICENSE_ISSUER_CERT = TEST_ISSUER_CERT_PEM;
 delete process.env.N8N_MONITORING_REPORT_DESTINATION_URL;
 
 // Automatically build and tear down our instance
-async function build(options: { logger?: FastifyServerOptions["logger"] } = {}) {
+async function build(options: { logger?: FastifyServerOptions["logger"]; submitRoot?: string } = {}) {
   // Every test gets its own throwaway database file, so no test can observe
   // another test's events.
   const dataDir = mkdtempSync(join(tmpdir(), "airgap-monitoring-test-"));
@@ -28,7 +28,7 @@ async function build(options: { logger?: FastifyServerOptions["logger"] } = {}) 
 
   // The real app on a bare Fastify instance, wrapped in fastify-plugin only so its decorators are reachable from tests.
   const fastify = Fastify({ logger: options.logger });
-  await fastify.register(fp(app));
+  await fastify.register(fp(app), options.submitRoot !== undefined ? { submitRoot: options.submitRoot } : {});
   await fastify.ready();
 
   onTestFinished(async () => {

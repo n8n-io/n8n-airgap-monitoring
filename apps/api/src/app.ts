@@ -13,9 +13,11 @@ import { healthRoutes } from "./routes/health";
 import v1Routes from "./routes/v1";
 import submissions from "./submissions/submissions.plugin";
 
-export interface AppOptions extends FastifyServerOptions {}
+export interface AppOptions extends FastifyServerOptions {
+  submitRoot?: string;
+}
 
-const app: FastifyPluginAsync<AppOptions> = async (fastify, _opts): Promise<void> => {
+const app: FastifyPluginAsync<AppOptions> = async (fastify, opts): Promise<void> => {
   fastify.setValidatorCompiler(
     AjvCompiler()(
       {},
@@ -44,15 +46,15 @@ const app: FastifyPluginAsync<AppOptions> = async (fastify, _opts): Promise<void
 
   // The submit page. packages/submit-ui builds it to its dist/, which
   // ships in node_modules. Unbuilt (e.g. under the unit tests) the API runs without it.
-  const submitRoot = join(dirname(require.resolve("submit-ui/package.json")), "dist");
+  const submitRoot = opts.submitRoot ?? join(dirname(require.resolve("submit-ui/package.json")), "dist");
   // It is the service's only UI, so it sits at the root
   if (existsSync(submitRoot)) {
     void fastify.register(fastifyStatic, {
       root: submitRoot,
-      setHeaders: (res) => {
-        res.setHeader("x-frame-options", "DENY");
+      setHeaders: (reply) => {
+        reply.header("x-frame-options", "DENY");
         // A header, not a <meta> tag in the built page: the destination is only known at start-up.
-        res.setHeader("content-security-policy", contentSecurityPolicy(fastify.config.reportDestinationUrl));
+        reply.header("content-security-policy", contentSecurityPolicy(fastify.config.reportDestinationUrl));
       },
     });
   } else {
