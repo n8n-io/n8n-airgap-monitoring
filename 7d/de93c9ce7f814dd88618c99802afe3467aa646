@@ -1,0 +1,33 @@
+docs/charts/airgap-monitoring/README.md
+  s_1543b7a2187cea::t_3b0299056cd574 217
+docs/adr/2026-12-18-external-hooks-for-recorded-instance-reports.md
+  s_1543b7a2187cea::t_3b0299056cd574 47
+docs/USER_GUIDE.md
+  s_1543b7a2187cea::t_3b0299056cd574 227,229-230,259
+docs/charts/airgap-monitoring/values.yaml
+  s_1543b7a2187cea::t_3b0299056cd574 78-79
+  s_1543b7a2187cea::t_913fc1c2e9ef5c 80
+docs/EXTERNAL_HOOKS.md
+  s_1543b7a2187cea::t_3b0299056cd574 1-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7dde93c9ce7f814dd88618c99802afe3467aa646",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_1543b7a2187cea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b3ea642b-704a-469b-b53a-7f36d6c3880a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
