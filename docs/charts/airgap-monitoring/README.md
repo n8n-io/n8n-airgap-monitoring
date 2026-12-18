@@ -13,6 +13,7 @@ controller, image registry) are plain values.
 | Deployment | 1 replica, `strategy: Recreate` | Fixed. SQLite on a ReadWriteOnce volume has exactly one writer. |
 | PersistentVolumeClaim | 10Gi, RWO, cluster default StorageClass, kept on uninstall | Holds the SQLite database, the only copy of the fleet's usage history. |
 | Service | ClusterIP on port 3000 | In-cluster URL for reporting instances and for report downloads. Reachable only inside the cluster. |
+| ConfigMap | Only when `externalHooks.files` is set | Your hook files, mounted read-only at `/hooks`. |
 | Ingress | Disabled | For instances that report from outside the cluster. Must stay off the public internet, see [Network exposure](#network-exposure). |
 
 ## Prerequisites
@@ -213,3 +214,5 @@ The ones you will need. Everything else is documented in
 | `service.type` | `ClusterIP` | Leave at the default. `LoadBalancer` or `NodePort` would make the ingest endpoint reachable from outside the cluster, which without a write token bypasses the safeguards in [Network exposure](#network-exposure). |
 | `ingress.*` | disabled | Standard `className`, `annotations`, `hosts`, `tls`. `tls` is required when enabled unless `allowInsecureHttp=true`. Without a write token, keep the host private, see [Network exposure](#network-exposure). |
 | `resources` | see [Compute](#compute) | |
+| `externalHooks.files` | `{}` | Hook files by file name, to pass every stored report on to a service you host. They run in file name order, and a change restarts the pod. See [External hooks](../../EXTERNAL_HOOKS.md). |
+| `externalHooks.timeoutMs` | `30000` | How long one hook function may run. |

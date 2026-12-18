@@ -24,9 +24,15 @@ spec:
     metadata:
       labels:
         {{- include "airgap-monitoring.labels" . | nindent 8 }}
-      {{- with .Values.podAnnotations }}
+      {{- if or .Values.podAnnotations .Values.externalHooks.files }}
       annotations:
+        {{- with .Values.externalHooks.files }}
+        # Restarts the pod when a hook file changes: hooks are loaded at start-up only.
+        checksum/external-hooks: {{ toYaml . | sha256sum }}
+        {{- end }}
+        {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}
     spec:
       # The service never calls the Kubernetes API.
@@ -75,6 +81,17 @@ spec:
             - name: N8N_MONITORING_REPORT_DESTINATION_URL
               value: {{ . | quote }}
             {{- end }}
+            {{- with .Values.externalHooks.files }}
+            # Every file in the hooks ConfigMap, in file name order, which is the order the hooks run in.
+            {{- $paths := list }}
+            {{- range $name, $_ := . }}
+            {{- $paths = append $paths (printf "/hooks/%s" $name) }}
+            {{- end }}
+            - name: N8N_MONITORING_EXTERNAL_HOOK_FILES
+              value: {{ join ":" $paths | quote }}
+            - name: N8N_MONITORING_EXTERNAL_HOOK_TIMEOUT_MS
+              value: {{ int $.Values.externalHooks.timeoutMs | quote }}
+            {{- end }}
             {{- with .Values.nodeOptions }}
             - name: NODE_OPTIONS
               value: {{ . | quote }}
@@ -112,12 +129,22 @@ spec:
             # root filesystem it needs a writable /tmp.
             - name: tmp
               mountPath: /tmp
+            {{- if .Values.externalHooks.files }}
+            - name: external-hooks
+              mountPath: /hooks
+              readOnly: true
+            {{- end }}
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: {{ include "airgap-monitoring.claimName" . }}
         - name: tmp
           emptyDir: {}
+        {{- if .Values.externalHooks.files }}
+        - name: external-hooks
+          configMap:
+            name: {{ include "airgap-monitoring.fullname" . }}-external-hooks
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

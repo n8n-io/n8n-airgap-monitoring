@@ -4,6 +4,7 @@ import AjvCompiler from "@fastify/ajv-compiler";
 import fastifyStatic from "@fastify/static";
 import type { FastifyPluginAsync, FastifyServerOptions } from "fastify";
 import { contentSecurityPolicy } from "./content-security-policy";
+import externalHooks from "./external-hooks/external-hooks.plugin";
 import instanceReport from "./instance-report/instance-report.plugin";
 import config from "./plugins/config";
 import db from "./plugins/db";
@@ -36,6 +37,7 @@ const app: FastifyPluginAsync<AppOptions> = async (fastify, _opts): Promise<void
   void fastify.register(db);
   void fastify.register(sensible);
   void fastify.register(reportAuth);
+  void fastify.register(externalHooks);
 
   // Feature modules wire themselves up and are registered explicitly, so a
   // module keeps its plugin next to the service and repository it composes.

@@ -224,6 +224,11 @@ query string (e.g. `instanceId=450b5c85…,9f1e2d3c…&start=2026-10-01&end=2026
 
 Without `start` or `end` the report contains the complete history.
 
+## Optional: forward reports to your own services
+
+To pass every stored report on to another service you host, run your own
+JavaScript for each report. See [External hooks](EXTERNAL_HOOKS.md).
+
 ## Alternative: authenticate instances with a write token
 
 Use this only if you cannot restrict the write endpoint to your own instances
