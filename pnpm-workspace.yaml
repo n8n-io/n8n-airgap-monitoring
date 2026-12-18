@@ -28,7 +28,8 @@ minimumReleaseAge: 4320
 # TypeORM's glob 10 pins minimatch 9. This app passes entity and migration
 # classes directly, so it does not use glob's incompatible pattern discovery.
 overrides:
+  cross-spawn@7: 7.1.1
   minimatch@9: 11.0.1
   node-gyp@8: ^13.2.0
-  tar: ^8.0.0
+  tar: ^8.1.6
   uuid: ^11.1.1
