@@ -1,0 +1,75 @@
+docs/charts/airgap-monitoring/templates/external-hooks-configmap.yaml
+  s_1543b7a2187cea::t_a357666449ec3d 1-11
+docs/charts/airgap-monitoring/README.md
+  s_1543b7a2187cea::t_74d969524dbcd2 16
+  s_1543b7a2187cea::t_5590b9b688f245 217-218
+docs/adr/2026-12-18-external-hooks-for-recorded-instance-reports.md
+  s_1543b7a2187cea::t_74d969524dbcd2 1-49
+apps/api/src/instance-report/instance-report.service.test.ts
+  s_1543b7a2187cea::t_4c3b74dd72354a 60-102
+apps/api/src/external-hooks/external-hooks.plugin.ts
+  s_1543b7a2187cea::t_e4410350365c34 1-20,25-33
+  s_1543b7a2187cea::t_068c84f8e4ad60 21-24
+apps/api/src/test-utils/hook-file.ts
+  s_1543b7a2187cea::t_1d73f353e84bca 1-27
+apps/api/src/routes/v1/instance-reports/create-instance-report.route.test.ts
+  s_1543b7a2187cea::t_068c84f8e4ad60 4,497-593
+  s_1543b7a2187cea::t_d9f69aca3f9cab 594
+apps/api/src/app.ts
+  s_1543b7a2187cea::t_8c1f40f093887b 7
+  s_1543b7a2187cea::t_05a85a91a5ebf6 40
+docs/USER_GUIDE.md
+  s_1543b7a2187cea::t_5590b9b688f245 227-304,329-330,334
+apps/api/src/instance-report/instance-report.service.ts
+  s_1543b7a2187cea::t_96e9d3cb10a4da 163-170,173-176,178
+  s_1543b7a2187cea::t_a22d3973a2fa71 60-80
+  s_1543b7a2187cea::t_78268ce95f802f 59
+apps/api/src/routes/v1/instance-reports/create-instance-report.route.ts
+  s_1543b7a2187cea::t_b82dc76858bc72 97-101
+apps/api/src/test-utils/build-app.ts
+  s_1543b7a2187cea::t_467aa31dae0ad1 21-23
+docs/charts/airgap-monitoring/values.schema.json
+  s_1543b7a2187cea::t_a357666449ec3d 40-51
+docs/charts/airgap-monitoring/values.yaml
+  s_1543b7a2187cea::t_a357666449ec3d 76-104
+apps/api/src/plugins/config.ts
+  s_1543b7a2187cea::t_068c84f8e4ad60 49-51
+  s_1543b7a2187cea::t_c8e775dbc82b40 1
+  s_1543b7a2187cea::t_e7f3dc625b091a 17-48,52-53
+  s_1543b7a2187cea::t_eb522654a815b3 87-88
+apps/api/src/plugins/config.test.ts
+  s_1543b7a2187cea::t_ec9cfedd919feb 45-95
+apps/api/src/external-hooks/external-hooks.ts
+  s_1543b7a2187cea::t_3fdb58e859eaff 1-92,94-161
+  s_1543b7a2187cea::t_068c84f8e4ad60 93
+apps/api/src/external-hooks/external-hooks.test.ts
+  s_1543b7a2187cea::t_0aa81d58647d64 1-339
+apps/api/src/external-hooks/external-hooks.plugin.test.ts
+  s_1543b7a2187cea::t_26ffcfed096897 1-36,49-65
+  s_1543b7a2187cea::t_068c84f8e4ad60 37-48
+apps/api/src/instance-report/instance-report.repository.ts
+  s_1543b7a2187cea::t_a5e4adb3235cf1 9
+docs/charts/airgap-monitoring/templates/deployment.yaml
+  s_1543b7a2187cea::t_a357666449ec3d 27,29-33,35,84-94,132-136,143-147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "336ca7e0c2e93a7b444c9aa464c202b990afa7b9",
+  "prompts": {},
+  "humans": {
+    "h_c63dce324dfc7b": {
+      "author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  },
+  "sessions": {
+    "s_1543b7a2187cea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b3ea642b-704a-469b-b53a-7f36d6c3880a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "konstantintieber <konstantin.tieber@n8n.io>"
+    }
+  }
+}
