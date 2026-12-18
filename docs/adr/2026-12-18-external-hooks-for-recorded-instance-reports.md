@@ -44,6 +44,6 @@ We fire one external hook, `instanceReport.recorded`, with the files and shape n
 
 ## Links
 
-Documentation: [Forwarding reports with external hooks](../USER_GUIDE.md#forwarding-reports-with-external-hooks)
+Documentation: [External hooks](../EXTERNAL_HOOKS.md)
 
 Related ADRs: `adr/2026-08-26-report-envelopes-are-immutable.md`, `adr/2026-09-24-bound-instance-report-size.md`

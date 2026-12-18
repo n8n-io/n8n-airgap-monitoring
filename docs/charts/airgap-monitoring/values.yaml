@@ -75,10 +75,9 @@ extraEnv: []
 
 # ----- External hooks -----
 # Your own JavaScript, run inside the service for every report it stores, for
-# example to forward it to another service you host. See "Forwarding reports
-# with external hooks" in docs/USER_GUIDE.md. Hooks run with the service's
-# permissions and environment, including its tokens: only trusted code belongs
-# here.
+# example to forward it to another service you host. See
+# docs/EXTERNAL_HOOKS.md. Hooks run with the service's permissions and
+# environment, including its tokens: only trusted code belongs here.
 externalHooks:
   # Hook files by file name. Mounted read-only under /hooks; the hooks run in
   # file name order. Empty: no hooks.

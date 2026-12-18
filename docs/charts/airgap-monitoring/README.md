@@ -214,5 +214,5 @@ The ones you will need. Everything else is documented in
 | `service.type` | `ClusterIP` | Leave at the default. `LoadBalancer` or `NodePort` would make the ingest endpoint reachable from outside the cluster, which without a write token bypasses the safeguards in [Network exposure](#network-exposure). |
 | `ingress.*` | disabled | Standard `className`, `annotations`, `hosts`, `tls`. `tls` is required when enabled unless `allowInsecureHttp=true`. Without a write token, keep the host private, see [Network exposure](#network-exposure). |
 | `resources` | see [Compute](#compute) | |
-| `externalHooks.files` | `{}` | Hook files by file name, to pass every stored report on to a service you host. They run in file name order, and a change restarts the pod. See [Forwarding reports with external hooks](../../USER_GUIDE.md#forwarding-reports-with-external-hooks). |
+| `externalHooks.files` | `{}` | Hook files by file name, to pass every stored report on to a service you host. They run in file name order, and a change restarts the pod. See [External hooks](../../EXTERNAL_HOOKS.md). |
 | `externalHooks.timeoutMs` | `30000` | How long one hook function may run. |
