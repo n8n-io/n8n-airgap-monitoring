@@ -30,6 +30,12 @@ FROM node:26-slim AS runtime
 # The app never runs npm, and its bundled dependencies carry CVEs of their own.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
+# The base image can lag behind Debian security fixes. Apply them at build time
+# so that a rebuild gets them without a wait for a new base image.
+RUN apt-get update \
+  && apt-get upgrade -y --no-install-recommends \
+  && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY --from=build --chown=node:node /out ./
 
